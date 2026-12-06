@@ -44,7 +44,8 @@ button,input{font:inherit;color:inherit}
 
 <style>
 .bar{position:sticky;top:0;z-index:5;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
-@media (max-width:640px){.bar{position:static}}
+.transport{display:flex;gap:10px;align-items:center}
+@media (max-width:640px){.bar{position:static}main{padding-bottom:96px}.transport{position:fixed;left:12px;right:12px;bottom:12px;z-index:10;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:8px;box-shadow:0 6px 22px rgba(0,0,0,.18)}.transport .play{flex:1;justify-content:center}}
 .play{background:var(--accent);color:var(--accent-ink);border:0;border-radius:999px;padding:10px 22px 10px 18px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:9px;min-width:118px}
 .play svg{width:14px;height:14px;fill:currentColor}
 .ghost{background:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}
@@ -62,8 +63,8 @@ input[type=range]{accent-color:var(--accent);width:150px;max-width:40vw}
 .chk input{accent-color:var(--accent);width:17px;height:17px}
 </style>
 <section class="bar" aria-label="Kumanda">
-  <button class="play" id="play" type="button"><svg viewBox="0 0 14 14" aria-hidden="true"><path id="playIcon" d="M2 1l11 6-11 6z"/></svg><span id="playTxt">Çal</span></button>
-  <button class="ghost" id="rewind" type="button">Başa al</button>
+  <div class="transport"><button class="play" id="play" type="button"><svg viewBox="0 0 14 14" aria-hidden="true"><path id="playIcon" d="M2 1l11 6-11 6z"/></svg><span id="playTxt">Çal</span></button>
+  <button class="ghost" id="rewind" type="button">Başa al</button></div>
   <div class="ctl">
     <label for="tempo">Tempo</label>
     <div class="row"><input id="tempo" type="range" min="40" max="160" step="1" value="96"><span class="val" id="tempoVal">96 vuruş/dk</span></div>
@@ -349,12 +350,18 @@ function paint(i, follow){
   scoreEl.querySelectorAll('.on,.cue').forEach(n=>n.classList.remove('on','cue'));
   if(i<0||!EVENTS[i]) return;
   EVENTS[i].idx.forEach(ix=>{ const el=ELS[ix]; if(el&&el.abselem&&el.abselem.elemset) el.abselem.elemset.forEach(n=>n.classList.add(playing?'on':'cue')); });
-  if(follow){
+  if(follow && Date.now()-userAt>4000){
     const el=ELS[EVENTS[i].idx[0]], n=el&&el.abselem&&el.abselem.elemset&&el.abselem.elemset[0];
-    if(n){ const r=n.getBoundingClientRect(), bar=document.querySelector('.bar').getBoundingClientRect().height;
-      if(r.bottom>innerHeight-70 || r.top<bar+40) scrollBy({top:r.top-bar-120,behavior:'smooth'}); }
+    if(n){
+      const r=n.getBoundingClientRect(), barEl=document.querySelector('.bar');
+      const top=getComputedStyle(barEl).position==='sticky' ? barEl.getBoundingClientRect().height+10 : 10;
+      const bottom=innerHeight-(innerWidth<=640?110:30);
+      if(r.top<top || r.bottom>bottom) scrollBy({top:r.top-top-90,behavior:'smooth'});
+    }
   }
 }
+let userAt=0;
+['wheel','touchstart','touchmove','keydown'].forEach(ev=>addEventListener(ev,()=>{userAt=Date.now();},{passive:true}));
 function setBtn(){
   document.getElementById('playTxt').textContent=playing?'Durdur':'Çal';
   document.getElementById('playIcon').setAttribute('d',playing?'M2 1h4v12H2zM8 1h4v12H8z':'M2 1l11 6-11 6z');
