@@ -18,6 +18,9 @@ function transpose(p,n){
 /* Donanım: eserin yazılı donanımı (örnek ["B{-2}"] ya da ["F#","C#"]) */
 const SIG0 = [0,0,0,0,0,0,0];
 (SCORE.donanim||[]).forEach(d=>{ const m=ACC.exec(d); SIG0[LET.indexOf(m[1])] = accVal(m[2]); });
+/* Eski TRT yazımı: donanımda komalı si bemol varsa, düz yazılan fa diyez de komalıdır
+   (si bemol 2 ile fa diyez 3, si bemol 3 ile fa diyez 2: fa diyez, si'nin tam dörtlü altıdır). */
+const KOMA_FA = (SIG0[6]<0 && SIG0[6]>-5 && SCORE.komaFa!==false) ? 5+SIG0[6] : 0;
 function keySig(n){
   const sig=[0,0,0,0,0,0,0];
   for(let L=0;L<7;L++){ const t=transpose({L,o:4,a:SIG0[L]},n); sig[t.L]=t.a; }
@@ -39,7 +42,7 @@ SCORE.measures.forEach((m,mi)=>{
   const st={};
   const pitch = s => {
     const x=ACC.exec(s), L=LET.indexOf(x[1]), o=+x[3], k=L+'_'+o;
-    if(x[2]) st[k]=accVal(x[2]);
+    if(x[2]) st[k] = (x[2]==='#' && L===3 && KOMA_FA) ? KOMA_FA : accVal(x[2]);
     return {L,o,a:(k in st)?st[k]:SIG0[L]};
   };
   m.notes=[]; m.manual = /(^|\s),(\s|$)/.test(m.n);
