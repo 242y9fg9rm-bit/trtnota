@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRT Nota</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<main>
+
+<header class="head">
+  <a class="back" href="./">Tüm eserler</a>
+  <p class="eyebrow" id="eyebrow" style="margin-top:14px">TRT Müzik Dairesi Yayınları</p>
+  <h1 id="baslik">Yükleniyor</h1>
+  <ul class="meta" id="meta"></ul>
+</header>
+
+<section class="bar" aria-label="Kumanda">
+  <div class="transport"><button class="play" id="play" type="button"><svg viewBox="0 0 14 14" aria-hidden="true"><path id="playIcon" d="M2 1l11 6-11 6z"/></svg><span id="playTxt">Çal</span></button>
+  <button class="ghost" id="rewind" type="button">Başa al</button></div>
+  <div class="ctl">
+    <label for="tempo">Tempo</label>
+    <div class="row"><input id="tempo" type="range" min="40" max="200" step="1" value="96"><span class="val" id="tempoVal"></span></div>
+  </div>
+  <div class="ctl">
+    <span class="lab">Transpoze</span>
+    <div class="row">
+      <button class="step" id="tDown" type="button" aria-label="Yarım ses aşağı">−</button>
+      <div class="karar" id="karar" aria-live="polite"></div>
+      <button class="step" id="tUp" type="button" aria-label="Yarım ses yukarı">+</button>
+      <button class="ghost" id="tReset" type="button">Sıfırla</button>
+    </div>
+  </div>
+  <label class="chk" for="loop"><input id="loop" type="checkbox">Bitince baştan çal</label>
+</section>
+
+<section class="sheet"><div id="score" aria-label="Nota"></div></section>
+<p id="err" hidden></p>
+<p class="hint">Bir notaya dokun, çalma oradan başlasın. Transpoze hem yazılı notayı hem sesi değiştirir.</p>
+<div id="sozluk"></div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/abcjs@6.4.4/dist/abcjs-basic-min.js"></script>
+<script>
+(async function(){
+  const no = new URLSearchParams(location.search).get('no');
+  const fail = t => { const e=document.getElementById('err'); e.textContent=t; e.hidden=false; document.getElementById('baslik').textContent='Eser bulunamadı'; };
+  if(!/^\d+$/.test(no||'')) return fail('Adreste eser numarası yok. Listeye dönüp bir eser seç.');
+  let e;
+  try{ const r=await fetch('eserler/'+no+'.json'); if(!r.ok) throw 0; e=await r.json(); }
+  catch(x){ return fail('Bu numarayla bir eser yok: '+no); }
+  document.title = e.baslik+' · TRT Nota';
+  document.getElementById('baslik').textContent = e.baslik;
+  document.getElementById('eyebrow').textContent = 'TRT Müzik Dairesi Yayınları · THM Repertuar No '+e.no;
+  const rows = [['Yöresi',e.yore],['Kimden alındığı',e.kimden],['Derleyen',e.derleyen],['Derleme tarihi',e.derlemeTarihi],['Notaya alan',e.notayaAlan],['Usul',e.usul]];
+  const ul = document.getElementById('meta');
+  rows.forEach(([k,v])=>{ if(!v) return; const li=document.createElement('li'), s=document.createElement('span'); s.textContent=k; li.append(s, v); ul.append(li); });
+  (e.sozluk||[]).forEach(g=>{ const p=document.createElement('p'), b=document.createElement('b'); p.className='gloss'; b.textContent=g.k+': '; p.append(b, g.a); document.getElementById('sozluk').append(p); });
+  window.SCORE = e;
+  const s = document.createElement('script'); s.src='js/motor.js'; document.body.append(s);
+})();
+</script>
+</body>
+</html>
