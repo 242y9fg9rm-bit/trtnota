@@ -1,0 +1,26 @@
+{"no": 5, "baslik": "Tek Kapıdan Çıktım Yüzüm Peçeli", "yore": "Amasya", "kimden": "Yöre Ekibi", "derleyen": "TRT Ankara Radyosu THM Müdürlüğü", "derlemeTarihi": "1965", "notayaAlan": "Nida Tüfekçi", "inceleme": "7.6.1970", "usul": "2/4", "meter": "2/4", "vurus": 4, "tempo": 66, "karar": "A4", "donanim": ["Bb"], "lines": [[0, 1, 2], [3, 4, 5], [6, 7, 8], [9, 10, 11], [12, 13, 14], [15, 16, 17], [18, 19, 20], [21]], "sozluk": [{"k": "Geçeli", "a": "sıralı"}, {"k": "Doğrsaydı", "a": "doğursa idi"}, {"k": "Helvacı", "a": "yer, belde adı"}],
+ "measures": [
+  {"n": "A5/1 A5/.5 A5/.5 A5/1 F{+3}5/1 G5/1 G5/.5 G5/.5 G5/1 E5/1"},
+  {"n": "F5/2 E5/1 D5/1 D5/.5 E5/.5 D5/.5 E5/.5 C#5/1 B4/1"},
+  {"n": "A4/1 B4/1 C#5/.5 D5/.5 C5/.5 D5/.5 C5/.5 D5/.5 C5/.5 D5/.5 C5/1 E5/1"},
+  {"post": ":|", "n": "D5/.5 E5/.5 D5/.5 E5/.5 C#5/1 B4/1 A4/2 z/2"},
+  {"n": "z/2 C5/1:TEK;DAĞ;ME D5/1:KA;DAN;ZA E5/1:PI;YU;RI E5/3:DAN;VAR;MI"},
+  {"n": "E5/2:ÇIK;LAN;HEL E5/2:DIM;DI;VA E5/1:YÜ;KA;CI E5/3:ZÜM;YA;YA"},
+  {"n": "E5/1:PE;LA;EŞ G5/1 F5/1:ÇE;RI;SİN E5/1 D5/4:Lİ;MIZ;LER"},
+  {"pre": "|:", "n": "A5/2:AH;GA;AL A5/1:BAP;Mİ;YE F{+3}5/1 G5/2:LA;LE;Şİ G5/1:RO;YOĞ;Lİ E5/1"},
+  {"n": "F5/.5:TUR;RUL;Ü G5/.5 F5/1 E5/1:MUŞ;DU;ZE D5/1 D5/.5:İ;MA;Rİ E5/.5 D5/.5 E5/.5 C#5/1:Kİ;YA;ME B4/1"},
+  {"n": "A4/1:GE;LA;ÖRT B4/1 C#5/.5:ÇE;RI;SÜN D5/.5 C5/.5 D5/.5 C5/.5 D5/.5 C5/.5 D5/.5 C5/1:Lİ;MIZ;LER E5/1"},
+  {"post": ":|", "n": "D5/.5:VAY;VAY;VAY E5/.5 D5/.5 E5/.5 C#5/1 B4/1 A4/4:VAY;VAY;VAY"},
+  {"n": "z/2 C#5/1:HU;NO;GE D5/1:LÛ;LA;LEN E5/1:SİM;TAŞ;GE E5/3:DE;DOĞR;ÇEN"},
+  {"n": "E5/2:AL;SAY;YA E5/2:NI;DI;ZIK E5/1:SI;A;OL E5/3:RA;NA;MUŞ"},
+  {"post": "||", "n": "E5/1:PER;LA;DE G5/1 F5/1:ÇEM;RI;SİN E5/1 D5/4:Lİ;MIZ;LER"},
+  {"pre": "|:", "n": "A5/3:NEY F{+3}5/1:LE G5/2:YİM G5/1:DÜN E5/1"},
+  {"n": "F5/.5:YA G5/.5 F5/1 E5/1:DA D5/1 D5/.5:DÜN E5/.5 D5/.5 E5/.5 C#5/1:YA B4/1"},
+  {"n": "A4/1:MA B4/1 C#5/.5:LI D5/.5 C5/.5 D5/.5 C5/.5 D5/.5 C5/.5 D5/.5 C5/1:NI E5/1"},
+  {"n": "D5/.5:VAY E5/.5 D5/.5 E5/.5 C#5/1 B4/1 A4/4:VAY"},
+  {"n": "A5/1:GÖ A5/2:NÜL F{+3}5/1 G5/2:AR G5/1:ZU E5/1"},
+  {"n": "F5/.5:EDİ G5/.5 F5/1 E5/1:YOR D5/1 D5/.5:ES E5/.5 D5/.5 E5/.5 C#5/1:Kİ B4/1"},
+  {"n": "A4/1:HA B4/1 C#5/.5:Lİ D5/.5 C5/.5 D5/.5 C5/.5 D5/.5 C5/.5 D5/.5 C5/1:Nİ E5/1"},
+  {"post": ":|", "n": "D5/.5:VAY E5/.5 D5/.5 E5/.5 C#5/1 B4/1 A4/4:VAY"}
+ ]
+}
