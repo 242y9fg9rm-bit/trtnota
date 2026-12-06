@@ -1,0 +1,21 @@
+{"no": 8, "baslik": "Evlerine Ben Varamadım Tavşandan", "yore": "Denizli / Acıpayam", "kimden": "Hüseyin Aktekin / Süleyman Uğur", "derleyen": "Nida Tüfekçi", "derlemeTarihi": "1967", "notayaAlan": "Nida Tüfekçi", "inceleme": "7.6.1970", "usul": "9/8", "meter": "9/8", "vurus": 2, "tempo": 216, "karar": "A4", "donanim": ["B{-2}"], "lines": [[0, 1, 2], [3, 4, 5], [6, 7, 8], [9, 10, 11], [12, 13, 14], [15, 16]], "sira": [0, 1, 2, 0, 1, 2, 3, 4, 5, 3, 4, 5, 6, 7, 8, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], "sozluk": [{"k": "Cavır", "a": "gâvur"}, {"k": "Guraz", "a": "zayıflık, fizik güçsüzlüğü"}, {"k": "Hârım", "a": "bahçe, tarla çiti"}, {"k": "Güççük", "a": "küçük, ufak"}, {"k": "Not", "a": "Saz bölümü türkü bittikten sonra çalınır."}],
+ "measures": [
+  {"pre": "|:", "n": "B4/2 C5/2 , D5/2 Eb5/1 D5/1 , C5/2 C5/1 B4/1 , C5/6"},
+  {"n": "B4/2 C5/2 , D5/2 Eb5/1 D5/1 , C5/1 B4/1 C5/2 , D5/2 B4/2 A4/2"},
+  {"post": ":|", "n": "B4/2 A4/2 , A4/4 A4/4 A4/6"},
+  {"pre": "|:", "n": "G5/4:EV;EV;EV;EV E5/4:LE;LE;LE;LE E5/4:Rİ;Rİ;Rİ;Rİ , E5/2:NE;NE;NE;NE D5/2 C5/2:DE;DE;DE;DE"},
+  {"n": "E5/3:BEN;BEN;BEN;BEN D5/1 , D5/2:VA;VA;VA;VA D5/2:RA;RA;RA;RA , C5/1:MA;MA;MA;MA B4/1 C5/2 , D5/2:DIM;DIM;DIM;DIM B4/2 A4/2:DA;DA;DA;DA"},
+  {"post": ":|", "n": "B4/2:DAV;KÖ;HO;HÂ A4/2 , A4/4:ŞAN;PEK;ROZ;RIM A4/4~:DAN;TEN;DAN;DAN A4/6"},
+  {"pre": "|:", "n": "B4/2:OĞ;CA;CA;GÜÇ C5/2:LU;VI;VI; , D5/2:MUZ;RIN;RIN;CÜ Eb5/1 D5/1 , C5/2:GÜÇ;GI;GI;CÜ C5/1:CÜ;;;ĞÜ B4/1 , C5/6:CÜK;ZI;ZI;DÜM"},
+  {"n": "B4/2:U;FİS;U;A C5/2:YU;;YU; , D5/2:MUŞ;TAN;MUŞ;YIR Eb5/1 D5/1:DA;DA;DA; , C5/1:GAL;GEY;GAL;DI B4/1 C5/2 , D5/2:MIŞ;MİŞ;MIŞ;LAR B4/2 A4/2:DA;DE;DA;DA"},
+  {"post": ":|", "n": "B4/2:AK;İ;GU;YÂ A4/2 , A4/4:ŞAM;PEK;RAZ;RIM A4/4~:DAN;TEN;DAN;DAN A4/6"},
+  {"n": "z/2 D5/1 C5/1 , D5/2 B4/2 , D5/1 C5/1 D5/1 B4/1 , D5/2 B4/2 A4/2"},
+  {"n": "D5/2 D5/1 C5/1 , D5/2 B4/2 , D5/2 D5/2 , A4/2 A4/2 A4/2"},
+  {"n": "z/2 D5/1 C5/1 , D5/2 B4/2 , z/2 D5/1 C5/1 , D5/2 B4/2 A4/2"},
+  {"n": "D5/1 C5/1 D5/1 C5/1 , D5/2 B4/2 , D5/1 C5/1 D5/2 , A4/2 A4/2 A4/2"},
+  {"n": "D5/2 C5/1 C5/1 , D5/2 B4/2 , D5/2 C5/1 C5/1 , D5/2 B4/2 A4/2"},
+  {"n": "D5/2 C5/1 C5/1 , D5/2 B4/2 , D5/1 C5/1 D5/2 , A4/2 A4/2 A4/2"},
+  {"n": "D5/1 C5/1 D5/1 D5/1 , C5/2 B4/2 , D5/1 C5/1 D5/1 D5/1 , D5/2 B4/2 A4/2"},
+  {"post": "|]", "n": "D5/1 C5/1 D5/1 D5/1 , D5/2 B4/2 , D5/1 C5/1 D5/2 , A4/2 A4/2 A4/2"}
+ ]
+}

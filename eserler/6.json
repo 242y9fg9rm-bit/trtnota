@@ -1,0 +1,14 @@
+{"no": 6, "baslik": "Kar Yağar Bardan Bardan", "yore": "Sivas", "kimden": "Remziye Akkaplan", "derleyen": "Nida Tüfekçi", "derlemeTarihi": "6.2.1970", "notayaAlan": "Nida Tüfekçi", "inceleme": "7.6.1970", "usul": "20/8 (8+12)", "meter": "20/8", "vurus": 2, "tempo": 184, "karar": "A4", "donanim": ["B{-2}"], "lines": [[0], [1], [2], [3], [4], [5], [6], [7], [8], [9]], "sira": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 1], "sozluk": [{"k": "Bardan bardan", "a": "lâpa lâpa"}, {"k": "Usul", "a": "8 + 12 = 20; (2+3+3) + (2+2+3) + (2+3)"}],
+ "measures": [
+  {"n": "C5/2 B4/2 , A4/4 G4/2 , B4/2 C5/2 D5/1 B4/1 , C5/1 D5/1 B4/2 , B4/2 A4/2 , A4/4 G4/2 , C5/1 B4/1 C5/2 , C5/2 C5/1 B4/1 C5/2"},
+  {"n": "C5/1 B4/1 C5/2 , A4/4 G4/2 , B4/2 C5/2 D5/1 B4/1 , C5/1 D5/1 B4/2 , B4/2 A4/2 , A4/6 A4/4~ A4/6", "post": "||"},
+  {"n": "C5/2:KAR;KAR;KAR B4/2 , A4/4:YA;YA;YA G4/2 , B4/2:ĞAR;ĞAR;ĞAR C5/2 D5/1 B4/1 , C5/1:BAR;KAR;A D5/1 B4/2 , B4/2:DAN;ÜS;YAZ A4/2 , A4/4:BAR;TÜ;LA G4/2 , C5/1:DAN;NE;NIR B4/1 C5/2 , C5/2:GIZ;GIZ;GIZ C5/1:LAR;LAR;LAR B4/1 C5/2"},
+  {"n": "C5/1:KAR;KAR;KAR B4/1 C5/2 , A4/4:YA;YA;YA G4/2 , B4/2:ĞAR;ĞAR;ĞAR C5/2 D5/1 B4/1 , C5/1:BAR;KAR;A D5/1 B4/2 , B4/2:DAN;ÜS;YAZ A4/2 , A4/6:BAR;TÜ;LA A4/4~:DAN;NE;NIR A4/6"},
+  {"n": "C5/2:YOL;ÇIK;GÜN B4/2 , A4/4:LAR;TIM;DO G4/2 , B4/2:KA;DU;ĞAR C5/2 D5/1 B4/1 , C5/1:PAN;VAR;BE D5/1 B4/2 , B4/2:DI;ÜS;YAZ A4/2 , A4/4:KAR;TÜ;LA G4/2 , C5/1:DAN;NE;NIR B4/1 C5/2 , C5/2:GIZ;GIZ;GIZ C5/1:LAR;LAR;LAR B4/1 C5/2"},
+  {"n": "C5/1:YOL;ÇIK;GÜN B4/1 C5/2 , A4/4:LAR;TIM;DO G4/2 , B4/2:KA;DU;ĞAR C5/2 D5/1 B4/1 , C5/1:PAN;VAR;BE D5/1 B4/2 , B4/2:DI;ÜS;YAZ A4/2 , A4/6:KAR;TÜ;LA A4/4~:DAN;NE;NIR A4/6"},
+  {"n": "C5/2:NE;ME;O B4/2 , A4/4:GE;ĞER;YÂR G4/2 , B4/2:LEN;Kİ;BA C5/2 D5/1 B4/1 , C5/1:VAR;KÖR;NA D5/1 B4/2 , B4/2:NE;OL;GE A4/2 , A4/4:Gİ;MU;LİN G4/2 , C5/1:DEN;ŞUM;CE B4/1 C5/2 , C5/2:GIZ;GIZ;GIZ C5/1:LAR;LAR;LAR B4/1 C5/2"},
+  {"n": "C5/1:NE;ME;O B4/1 C5/2 , A4/4:GE;ĞER;YÂR G4/2 , B4/2:LEN;Kİ;BA C5/2 D5/1 B4/1 , C5/1:VAR;KÖR;NA D5/1 B4/2 , B4/2:NE;OL;GE A4/2 , A4/6:Gİ;MU;LİN A4/4~:DEN;ŞUM;CE A4/6"},
+  {"n": "C5/1:HA;YÂR;HEM B4/1 C5/2 , A4/4:BER;SE;SE G4/2 , B4/2:GEL;VEM;VER C5/2 D5/1 B4/1 , C5/1:ME;YÂR;HEM D5/1 B4/2 , B4/2:Dİ;ÜS;NAZ A4/2 , A4/4:YAR;TÜ;LA G4/2 , C5/1:DAN;NE;NIR B4/1 C5/2 , C5/2:GIZ;GIZ;GIZ C5/1:LAR;LAR;LAR B4/1 C5/2"},
+  {"n": "C5/1:HA;YÂR;HEM B4/1 C5/2 , A4/4:BER;SE;SE G4/2 , B4/2:GEL;VEM;VER C5/2 D5/1 B4/1 , C5/1:ME;YÂR;HEM D5/1 B4/2 , B4/2:Dİ;ÜS;NAZ A4/2 , A4/6:YAR;TÜ;LA A4/4~:DAN;NE;NIR A4/6", "post": "|]"}
+ ]
+}

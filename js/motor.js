@@ -122,7 +122,12 @@ function buildAbc(perLine){
         if(endsSlur){ s+=')'; open=false; }
         mus+=s; pos+=n.d;
         if(m.manual && n.brk) mus+=' ';
-        for(let v=0;v<NLYR;v++){ W[v].push(n.syl[v]||'*'); if(n.syl[v]) any[v]=true; }
+        for(let v=0;v<NLYR;v++){
+          const ok=x=>x&&x!=='_', t=n.syl[v];
+          // üst satırı boş, alt satırı dolu notada satır kaymasın diye boşluk hecesi koy
+          const later=n.syl.slice(v+1).some(ok);
+          W[v].push(ok(t)?t:(later?'~':'*')); if(ok(t)) any[v]=true;
+        }
       });
       mus+=' '+(m.post||'|');
     }

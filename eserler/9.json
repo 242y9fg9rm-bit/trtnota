@@ -1,0 +1,16 @@
+{"no": 9, "baslik": "Endim Dere Beklerim Bi Denem", "yore": "Kastamonu / İnebolu", "kimden": "Sarı Recep", "derleyen": "Nida Tüfekçi", "derlemeTarihi": "1958", "notayaAlan": "Nida Tüfekçi", "inceleme": "7.6.1970", "usul": "9/8", "meter": "9/8", "vurus": 2, "tempo": 126, "karar": "A4", "donanim": ["B{-2}"], "lines": [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9], [10, 11]], "sira": [0, 1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0, 1, 2, 3, 4, 5], "sozluk": [{"k": "Bi denem", "a": "bir tanem"}, {"k": "Gemüklerim", "a": "kemiklerim"}, {"k": "Çif", "a": "çift"}],
+ "measures": [
+  {"pre": "|:", "n": "C5/2 B4/2 G4/2 , A4/2 z/1 D5/1 , C5/1 C5/1 B4/1 G4/1 , A4/2 z/2"},
+  {"post": ":|", "n": "C5/.5 D5/.5 C5/.5 D5/.5 B4/2 G4/2 , C5/1 C5/.5 C5/.5 C5/1 B4/1 , C5/2 B4/.5 A4/.5 G4/1 , A4/2 z/2"},
+  {"n": "C5/1 D5/1 , E5/2 D5/2 , (E5)C5/2 D5/1 E5/1 , C5/2 B4/1 A4/1 , A4/2 z/2"},
+  {"n": "C5/1 D5/1 , E5/2 D5/2 , (E5)C5/2 D5/1 E5/1 , C5/2 B4/1 A4/1 , A4/2 z/2"},
+  {"n": "C5/.5 D5/.5 C5/.5 D5/.5 B4/2 G4/2 , C5/1 C5/.5 C5/.5 C5/1 B4/1 , C5/2 B4/.5 A4/.5 G4/1 , A4/2 z/2"},
+  {"n": "C5/.5 D5/.5 C5/.5 D5/.5 B4/2 G4/2 , C5/1 C5/.5 C5/.5 C5/1 B4/1 , C5/2 B4/.5 A4/.5 G4/1 , A4/2 z/2"},
+  {"n": "E5/2 E5/2 E5/2 , D5/1:EN;EL;EN;GÜ D5/1:DİM;LER;DİM;VER E5/2 , E5/1:DE;YÂ;DE;Cİ E5/3:RE;RİM;RE;Nİ , E5/4:BEK;DE;DE;A"},
+  {"n": "E5/6:LE;DİK;DUR;RAR , E5/3:RİM;ÇE;DUM;KEN D5/1 , D5/1:Bİ;Bİ;Bİ;Bİ E5/1:DE;DE;DE;DE C5/.5 D5/.5 C5/1 , D5/2:NEM;NEM;NEM;NEM z/2"},
+  {"n": "C5/1:VAY;SIZ;BİR;BİR D5/1 E5/2 F5/1:BE;LI;ÇİF;GÜ E5/1 , E5/1:NİM;YOR;GÜ;ZE D5/3 , C5/2:E;GE;VER;LE B4/1 A4/1 , A4/4:MEK;MÜK;CİN;VU"},
+  {"n": "A4/6:LE;LE;VUR;RUL , A4/1.5:RİM;RİM;DUM;DUM B4/.5 A4/1 B4/1 , C5/2 D5/2 , E5/4"},
+  {"n": "D5/1:VAY;SIZ;BİR;BİR E5/3 , C5/2:BE;LI;ÇİF;GÜ , D5/3:NİM;YOR;GÜ;ZE B4/1 , C5/1:E;GE;VER;LE B4/1 D5/2 , B4/1:MEK;MÜK;CİN;VU A4/3"},
+  {"post": "||", "n": "A4/6:LE;LE;VUR;RUL , A4/4:RİM;RİM;DUM;DUM , C5/2:_ B4/2 , A4/4"}
+ ]
+}
