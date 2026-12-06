@@ -1,0 +1,15 @@
+{"no": 2, "baslik": "Şu Aydın'ın Uşağı", "yore": "Isparta / Barla", "kimden": "Yalçın Özsoy", "derleyen": "Nida Tüfekçi", "derlemeTarihi": "1963", "notayaAlan": "Nida Tüfekçi", "inceleme": "7.6.1970", "usul": "9/4", "meter": "9/4", "vurus": 4, "tempo": 100, "karar": "G4", "donanim": ["F#", "C#"], "lines": [[0], [1], [2], [3], [4], [5], [6], [7], [8], [9], [10]], "sira": [0, 1, 0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0, 2], "sozluk": [{"k": "Tabiat", "a": "huy, ahlâk"}],
+ "measures": [
+  {"n": "F4/2 G4/2 A4/2 Bb4/2 C5/2 D5/2 E5/2 D5/1 E5/1 D5/1 E5/1 C5/2 B4/1 C5/1 B4/1 A4/1 G4/1 F4/1 G4/2 D5/6 z/2"},
+  {"pre": "[1", "post": ":|", "volta": 1, "n": "F4/2 G4/2 A4/2 Bb4/2 C5/2 D5/2 E5/2 D5/1 E5/1 D5/2 C5/2 B4/2 A4/2 G4/2 F4/2 G4/6 z/2"},
+  {"pre": "[2", "post": "||", "volta": 2, "n": "D5/2 G5/2 G5/2 Fn5/2 F5/1 E5/1 F5/2 E5/2 D5/1 E5/1 D5/2 C5/2 Bb4/2 A4/2 G4/2 F4/2 G4/6 z/2"},
+  {"n": "D5/4:ŞU;İĞ G5/3:AY;NEM F5/1 A5/4 G5/2:DI;DÜŞ G5/4:NIN;DÜ E5/2 Fn5/3:U;YER E5/1 D5/2:ŞA;LE C5/2 D5/6:ĞI;RE z/2"},
+  {"n": "C5/2:ŞU;İĞ D5/2 E5/2:AY;NEM F5/2 G5/2 A5/2 G5/3:DI;DÜŞ G5/1:NIN;DÜ G5/1:A;A G5/1:MAN;MAN E5/2 Fn5/3:U;YER E5/1 D5/2:ŞA;LE C5/2 D5/6:ĞI;RE z/2"},
+  {"n": "F4/2:GEV;GA G4/2 A4/2:ŞEK;RIŞ Bb4/2 C5/2 D5/2 E5/3:BAĞ;DI D5/1:LAR D5/1:A;A D5/1:MAN;MAN C5/2 B4/2:GU;GA B4/1:ŞA;ZEL A4/1 G4/1:;LE F4/1 G4/2 D5/6:ĞI;RE z/2"},
+  {"post": "||", "n": "F4/2:GEV;GA G4/2 A4/2:ŞEK;RIŞ Bb4/2 C5/2 D5/2 E5/3:BAĞ;DI D5/1:LAR D5/1:A;A D5/1:MAN;MAN C5/2 B4/2:GU;GA B4/1:ŞA;ZEL A4/1 G4/1:;LE A4/1 F4/1 A4/1 G4/6:ĞI;RE z/2"},
+  {"n": "D5/4:ŞA;TA G5/3:KA;Bİ F5/1 A5/4 G5/2:MA;A G5/4:KA;TİM E5/2 Fn5/3:BİL;GU E5/1 D5/2:MEZ;RU C5/2 D5/6:LER;SUN z/2"},
+  {"n": "C5/2:ŞA;TA D5/2 E5/2:KA;Bİ F5/2 G5/2 A5/2 G5/3:MA;A G5/1:KA;TİM G5/1:A;A G5/1:MAN;MAN E5/2 Fn5/3:BİL;GU E5/1 D5/2:MEZ;RU C5/2 D5/6:LER;SUN z/2"},
+  {"n": "D5/2:ÇAT;BA G5/2 G5/2:LA;KA Fn5/2 F5/1 E5/1 F5/2 E5/3:DIR;RIM D5/1:LAR D5/1:A;A D5/1:MAN;MAN C5/2 Bb4/2:BI;GÜ B4/1:ÇA;ZEL A4/1 G4/1:;LE F4/1 G4/2 D5/6:ĞI;RE z/2"},
+  {"post": "|]", "n": "F4/2:ÇAT;BA G4/2 A4/2:LA;KA Bb4/2 C5/2 D5/2 E5/3:DIR;RIM D5/1:LAR D5/1:A;A D5/1:MAN;MAN C5/2 B4/2:BI;GÜ B4/1:ÇA;ZEL A4/1 G4/1:;LE A4/1 F4/1 A4/1 G4/6:ĞI;RE z/2"}
+ ]
+}

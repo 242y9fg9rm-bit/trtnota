@@ -6,13 +6,8 @@
 const LET = 'CDEFGAB', BASE = [0,9,18,22,31,40,49];
 const TR = ['Do','Re','Mi','Fa','Sol','La','Si'];
 const IV = [[0,0],[1,4],[1,9],[2,13],[2,18],[3,22],[3,27],[4,31],[5,35],[5,40],[6,44],[6,49]];
-const KEYN = ['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
-const FIFTHS = [0,-5,2,-3,4,-1,6,1,-4,3,-2,5];
-function parsePitch(s){
-  const m = /^([A-G])(#|b|\{[+-]?\d+\})?(\d)$/.exec(s);
-  const a = !m[2] ? 0 : m[2]==='#' ? 5 : m[2]==='b' ? -5 : parseInt(m[2].slice(1,-1),10);
-  return {L:LET.indexOf(m[1]), o:+m[3], a};
-}
+const ACC = /^([A-G])(#|b|n|\{[+-]?\d+\})?(\d)?$/;
+function accVal(x){ return x==='#' ? 5 : x==='b' ? -5 : x==='n' ? 0 : parseInt(x.slice(1,-1),10); }
 const komas = p => p.o*53 + BASE[p.L] + p.a;
 const freqOf = p => 440*Math.pow(2,(komas(p)-252)/53);
 function transpose(p,n){
@@ -20,10 +15,12 @@ function transpose(p,n){
   const K=komas(p)+dk+53*oc, idx=p.L+dl+7*(p.o+oc), L=idx%7, o=Math.floor(idx/7);
   return {L,o,a:K-(o*53+BASE[L])};
 }
+/* Donanım: eserin yazılı donanımı (örnek ["B{-2}"] ya da ["F#","C#"]) */
+const SIG0 = [0,0,0,0,0,0,0];
+(SCORE.donanim||[]).forEach(d=>{ const m=ACC.exec(d); SIG0[LET.indexOf(m[1])] = accVal(m[2]); });
 function keySig(n){
-  const f=FIFTHS[((n%12)+12)%12], sig=[0,0,0,0,0,0,0];
-  const sh=[3,0,4,1,5,2,6], fl=[6,2,5,1,4,0,3];
-  for(let i=0;i<Math.abs(f);i++) sig[(f>0?sh:fl)[i]] = f>0?5:-5;
+  const sig=[0,0,0,0,0,0,0];
+  for(let L=0;L<7;L++){ const t=transpose({L,o:4,a:SIG0[L]},n); sig[t.L]=t.a; }
   return sig;
 }
 function trName(p){
@@ -32,24 +29,39 @@ function trName(p){
   return s;
 }
 
-/* ---------- Veriyi çöz ---------- */
-const TOK = /^(?:\(([^)]+)\))?(z|[A-G](?:#|b|\{[+-]?\d+\})?\d)\/(\d+)(~)?(?::(.*))?$/u;
+/* ---------- Veriyi çöz ----------
+   Nota: Harf + (# | b | n | {koma}) + oktav / süre (onaltılık birimi; .5 otuzikilik) + t (üçleme) + ~ (bağ) : söz1;söz2;söz3
+   (X) çarpma, z sus, tek başına virgül kiriş (beam) ayırır.
+   Notalar kağıtta yazıldığı gibi girilir: donanım ve ölçü içi değiştirici kendiliğinden uygulanır. */
+const TOK = /^(?:\(([^)]+)\))?(z|[A-G](?:#|b|n|\{[+-]?\d+\})?\d)\/([\d.]+)(t)?(~)?(?::(.*))?$/u;
 let NOTES = [];
 SCORE.measures.forEach((m,mi)=>{
-  m.notes = m.n.split(/\s+/).map(t=>{
-    const x = TOK.exec(t); if(!x) throw new Error('Okunamayan nota: '+t);
-    const syl = x[5] ? x[5].split(';') : [];
-    return {rest:x[2]==='z', p:x[2]==='z'?null:parsePitch(x[2]), g:x[1]?parsePitch(x[1]):null, d:+x[3], tie:!!x[4], syl, mi};
+  const st={};
+  const pitch = s => {
+    const x=ACC.exec(s), L=LET.indexOf(x[1]), o=+x[3], k=L+'_'+o;
+    if(x[2]) st[k]=accVal(x[2]);
+    return {L,o,a:(k in st)?st[k]:SIG0[L]};
+  };
+  m.notes=[]; m.manual = /(^|\s),(\s|$)/.test(m.n);
+  m.n.split(/\s+/).forEach(t=>{
+    if(t===','){ if(m.notes.length) m.notes[m.notes.length-1].brk=true; return; }
+    const x = TOK.exec(t); if(!x) throw new Error('Okunamayan nota: '+t+' (ölçü '+(mi+1)+')');
+    const syl = x[6] ? x[6].split(';') : [];
+    const g = x[1] ? pitch(x[1]) : null;
+    const w = +x[3];
+    m.notes.push({rest:x[2]==='z', p:x[2]==='z'?null:pitch(x[2]), g, w, d: x[4] ? w*2/3 : w, tri:!!x[4], tie:!!x[5], syl, has:syl.some(Boolean), mi});
   });
-  m.hasLyr = m.notes.some(n=>n.syl.length);
+  m.hasLyr = m.notes.some(n=>n.has);
 });
+const NLYR = Math.max(0,...SCORE.measures.map(m=>Math.max(0,...m.notes.map(n=>n.syl.length))));
 
 /* ---------- ABC üret ---------- */
-let shift = 0;
+let shift = 0, KOMA_SIG = [];
 function abcName(p){
   const l=LET[p.L];
   return p.o>=5 ? l.toLowerCase()+"'".repeat(p.o-5) : l+','.repeat(4-p.o);
 }
+function abcLen(w){ const x=w*2; return Number.isInteger(x) ? String(x) : (x*2)+'/2'; }
 function beamCuts(meter){
   let g=(SCORE.gruplar||{})[meter];
   if(!g){
@@ -60,50 +72,59 @@ function beamCuts(meter){
   const set=new Set(); let t=0; for(const x of g){ t+=x; set.add(t); }
   return set;
 }
+function keyLine(sig){
+  const fl=[6,2,5,1,4,0,3], sh=[3,0,4,1,5,2,6], parts=[]; KOMA_SIG=[];
+  const flatName='BeAdGcF', sharpName={3:'f',0:'c',4:'g',1:'d',5:'A',2:'e',6:'B'};
+  fl.forEach((L,i)=>{ if(sig[L]<0){ parts.push('_'+flatName[i]); KOMA_SIG.push(sig[L]===-5?0:Math.abs(sig[L])); } });
+  sh.forEach(L=>{ if(sig[L]>0){ parts.push('^'+sharpName[L]); KOMA_SIG.push(sig[L]===5?0:sig[L]); } });
+  return 'K:C exp '+parts.join(' ');
+}
 function buildAbc(perLine){
-  const sig=keySig(shift), kn=KEYN[((shift%12)+12)%12];
-  let out='X:1\nM:'+(SCORE.meter||'12/8')+'\nL:1/16\n%%vocalfont IBM Plex Sans 11\nK:'+kn+'\n';
-  const lines=[]; const all=SCORE.lines.flat();
-  for(let i=0;i<all.length;i+=perLine) lines.push(all.slice(i,i+perLine));
+  const sig=keySig(shift);
+  let out='X:1\nM:'+(SCORE.meter||'12/8')+'\nL:1/32\n%%vocalfont IBM Plex Sans 11\n'+keyLine(sig)+'\n';
+  const lines = perLine===1 ? SCORE.lines.flat().map(x=>[x]) : SCORE.lines;
   NOTES=[]; let curMeter=SCORE.meter||'12/8';
   for(const ln of lines){
-    let mus='', w1=[], w2=[], any1=false, any2=false;
+    let mus=''; const W=[]; for(let i=0;i<NLYR;i++) W.push([]);
+    const any=new Array(NLYR).fill(false);
     for(const mi of ln){
       const m=SCORE.measures[mi], st={};
       if(m.meter){ mus+='[M:'+m.meter+']'; curMeter=m.meter; }
       const cuts=beamCuts(curMeter);
       if(m.pre) mus+=m.pre+' ';
-      let pos=0, open=false;
+      let pos=0, open=false, triLeft=0;
       m.notes.forEach((n,i)=>{
-        if(cuts.has(pos)) mus+=' ';
-        NOTES.push(n);
-        if(n.rest){ if(open){mus+=')';open=false;} mus+=' z'+n.d+' '; pos+=n.d; return; }
-        const acc=p=>{
+        if(!m.manual && cuts.has(Math.round(pos*1000)/1000)) mus+=' ';
+        NOTES.push(n); n.koma=0;
+        if(n.rest){ if(open){mus+=')';open=false;} mus+=' z'+abcLen(n.w)+' '; pos+=n.d; return; }
+        const acc=(p,main)=>{
           const k=p.L+'_'+p.o, cur=(k in st)?st[k]:sig[p.L];
           if(cur===p.a) return '';
           st[k]=p.a;
           if(p.a===0) return '='; if(p.a===5) return '^'; if(p.a===-5) return '_';
           if(p.a===10) return '^^'; if(p.a===-10) return '__';
-          return '"^'+Math.abs(p.a)+'"'+(p.a>0?'^':'_');
+          if(main) n.koma=Math.abs(p.a);
+          return p.a>0?'^':'_';
         };
         const next=m.notes[i+1];
-        const startsSlur = m.hasLyr && n.syl.length && !n.tie && next && !next.rest && !next.syl.length;
-        const endsSlur = open && (!next || next.rest || next.syl.length);
+        const startsSlur = m.hasLyr && n.has && !n.tie && next && !next.rest && !next.has;
+        const endsSlur = open && (!next || next.rest || next.has);
         let s='';
+        if(n.tri && triLeft===0){ s+='(3'; triLeft=3; }
+        if(triLeft>0) triLeft--;
         if(startsSlur){ s+='('; open=true; }
-        if(n.g){ const gp=transpose(n.g,shift); s+='{'+acc(gp)+abcName(gp)+'}'; }
+        if(n.g){ const gp=transpose(n.g,shift); s+='{'+acc(gp,false)+abcName(gp)+'}'; }
         const tp=transpose(n.p,shift);
-        s+=acc(tp)+abcName(tp)+n.d+(n.tie?'-':'');
+        s+=acc(tp,true)+abcName(tp)+abcLen(n.w)+(n.tie?'-':'');
         if(endsSlur){ s+=')'; open=false; }
         mus+=s; pos+=n.d;
-        w1.push(n.syl[0]||'*'); w2.push(n.syl[1]||'*');
-        if(n.syl[0]) any1=true; if(n.syl[1]) any2=true;
+        if(m.manual && n.brk) mus+=' ';
+        for(let v=0;v<NLYR;v++){ W[v].push(n.syl[v]||'*'); if(n.syl[v]) any[v]=true; }
       });
       mus+=' '+(m.post||'|');
     }
     out+=mus+'\n';
-    if(any1) out+='w: '+w1.join(' ')+'\n';
-    if(any2) out+='w: '+w2.join(' ')+'\n';
+    for(let v=0;v<NLYR;v++) if(any[v]) out+='w: '+W[v].join(' ')+'\n';
   }
   return out;
 }
@@ -111,6 +132,14 @@ function buildAbc(perLine){
 /* ---------- Çiz ---------- */
 let ELS = [], lastPerLine = 0;
 const scoreEl = document.getElementById('score');
+const SVGNS='http://www.w3.org/2000/svg';
+function komaMark(accEl, num){
+  if(!accEl||!num) return;
+  const b=accEl.getBBox(), t=document.createElementNS(SVGNS,'text');
+  t.setAttribute('x', b.x+b.width+0.5); t.setAttribute('y', b.y+5);
+  t.setAttribute('font-size','9'); t.setAttribute('font-weight','600'); t.setAttribute('class','koma');
+  t.textContent=num; accEl.parentNode.appendChild(t);
+}
 function render(){
   const perLine = scoreEl.clientWidth < 560 ? 1 : 2;
   lastPerLine = perLine;
@@ -123,24 +152,39 @@ function render(){
   ELS=[];
   vis[0].lines.forEach(l=>{ if(l.staff) l.staff[0].voices[0].forEach(e=>{ if(e.el_type==='note') ELS.push(e); }); });
   if(ELS.length!==NOTES.length) console.warn('Nota sayısı uyuşmuyor', ELS.length, NOTES.length);
+  // koma rakamları: donanımda ve nota önündeki değiştiricilerde
+  scoreEl.querySelectorAll('.abcjs-key-signature').forEach(g=>{
+    const accs=[...g.querySelectorAll('[data-name^="accidentals"]')];
+    accs.forEach((a,i)=>komaMark(a, KOMA_SIG[i]));
+  });
+  NOTES.forEach((n,i)=>{
+    if(!n.koma) return;
+    const el=ELS[i], g=el&&el.abselem&&el.abselem.elemset&&el.abselem.elemset[0];
+    if(g) komaMark(g.querySelector('[data-name^="accidentals"]'), n.koma);
+  });
   buildEvents();
-  const k=transpose(parsePitch(SCORE.karar),shift);
+  const k=transpose(karar0,shift);
   document.getElementById('karar').innerHTML='Karar '+trName(k)+'<small>'+(shift===0?'yazıldığı gibi':(shift>0?'+':'−')+Math.abs(shift)+' yarım ses')+'</small>';
   paint(-1); lit=-2;
 }
+const karar0 = (()=>{ const x=ACC.exec(SCORE.karar), L=LET.indexOf(x[1]); return {L,o:+x[3],a:x[2]?accVal(x[2]):SIG0[L]}; })();
 
 /* ---------- Çalma sırası (dönüşler ve dolaplar açılır) ---------- */
 let EVENTS = [], TOTAL = 0;
 function buildEvents(){
-  const M=SCORE.measures, order=[]; let i=0, start=0, pass=1, guard=0;
-  while(i<M.length && guard++<500){
-    const m=M[i];
-    if(m.pre==='|:' && start!==i){ start=i; pass=1; }
-    if(m.volta && m.volta!==pass){ i++; continue; }
-    order.push(i);
-    if(m.post===':|' && pass===1){ pass=2; i=start; continue; }
-    if(m.post===':|' || m.volta===2){ pass=1; start=i+1; }
-    i++;
+  const M=SCORE.measures; let order=[];
+  if(SCORE.sira) order=SCORE.sira.slice();
+  else{
+    let i=0, start=0, pass=1, guard=0;
+    while(i<M.length && guard++<2000){
+      const m=M[i];
+      if(m.pre==='|:' && start!==i){ start=i; pass=1; }
+      if(m.volta && m.volta!==pass){ i++; continue; }
+      order.push(i);
+      if(m.post===':|' && pass===1){ pass=2; i=start; continue; }
+      if(m.post===':|' || m.volta===2){ pass=1; start=i+1; }
+      i++;
+    }
   }
   const first={}; let c=0;
   SCORE.lines.flat().forEach(mi=>{ first[mi]=c; c+=M[mi].notes.length; });
