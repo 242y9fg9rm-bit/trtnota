@@ -195,7 +195,11 @@ function buildEvents(){
       const idx=first[mi]+k;
       if(prev && prev.tieOpen && !n.rest){ prev.d+=n.d; prev.idx.push(idx); prev.tieOpen=n.tie; }
       else{
-        prev={t, d:n.d, idx:[idx], mi, f:n.rest?0:freqOf(transpose(n.p,shift)), gf:n.g?freqOf(transpose(n.g,shift)):0, tieOpen:n.tie};
+        const f=n.rest?0:freqOf(transpose(n.p,shift)), last=EVENTS[EVENTS.length-1];
+        // bağlı çalınacak mı: hece almayan nota (söz bölümü) ya da otuzikilik süsleme (saz bölümü); aynı perde yeniden vurulur
+        const leg = !!(f && last && last.f && Math.abs(last.f-f)>0.01 && !n.g &&
+          ((M[mi].hasLyr && !n.has) || (!M[mi].hasLyr && n.w<1 && last.w<1)));
+        prev={t, d:n.d, w:n.w, idx:[idx], mi, f, gf:n.g?freqOf(transpose(n.g,shift)):0, tieOpen:n.tie, leg};
         EVENTS.push(prev);
       }
       t+=n.d;
@@ -204,48 +208,78 @@ function buildEvents(){
   TOTAL=t;
 }
 
-/* ---------- Ses: çift telli tezene sesi ---------- */
-let ctx=null, out=null; const BUF={}, LIVE=[];
+/* ---------- Ses: bağlama teli modeli ----------
+   Üç telli bir grup: iki ince tel ve bir oktav pes bam teli. Tezene yalnızca cümlenin ilk notasına vurur;
+   bağlı notalar (hece almayan notalar, çarpmalar, otuzikilik süslemeler) aynı tel üzerinde parmakla
+   perde değiştirerek çalınır. Böylece tiz notalar tek tek tıklamaz, cümle halinde bağlanır. */
+let ctx=null, out=null; const BUF=new Map(), LIVE=[];
 function ensureCtx(){
   if(ctx) return;
   ctx=new (window.AudioContext||window.webkitAudioContext)();
-  const hp=ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=110;
-  const pk=ctx.createBiquadFilter(); pk.type='peaking'; pk.frequency.value=2400; pk.Q.value=0.9; pk.gain.value=4;
-  const body=ctx.createBiquadFilter(); body.type='peaking'; body.frequency.value=330; body.Q.value=1.4; body.gain.value=3;
-  out=ctx.createGain(); out.gain.value=0.8;
-  out.connect(hp); hp.connect(body); body.connect(pk); pk.connect(ctx.destination);
+  const mk=(type,f,q,g)=>{ const n=ctx.createBiquadFilter(); n.type=type; n.frequency.value=f; if(q!=null) n.Q.value=q; if(g!=null) n.gain.value=g; return n; };
+  const hp=mk('highpass',85), b1=mk('peaking',240,1.1,4), b2=mk('peaking',560,1.4,3), hs=mk('highshelf',4200,null,-7), lp=mk('lowpass',7500,0.5);
+  out=ctx.createGain(); out.gain.value=0.85;
+  out.connect(hp); hp.connect(b1); b1.connect(b2); b2.connect(hs); hs.connect(lp); lp.connect(ctx.destination);
+  // hafif oda sesi
+  const sr=ctx.sampleRate, len=Math.floor(sr*0.9), ir=ctx.createBuffer(2,len,sr);
+  for(let c=0;c<2;c++){ const d=ir.getChannelData(c); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2); }
+  const cv=ctx.createConvolver(); cv.buffer=ir; const wet=ctx.createGain(); wet.gain.value=0.11;
+  lp.connect(cv); cv.connect(wet); wet.connect(ctx.destination);
 }
-function pluckData(freq, sr, secs){
-  const n=Math.floor(sr*secs), y=new Float32Array(n);
-  for(const [det,amp] of [[0.99915,0.55],[1.00085,0.55]]){
-    const f=freq*det, D=sr/f-0.5, Di=Math.floor(D), fr=D-Di, len=Di+1;
-    const g=Math.pow(10,-3/(f*3.2));
-    const ex=new Float32Array(len); let lp=0;
-    for(let i=0;i<len;i++){ lp=0.6*(Math.random()*2-1)+0.4*lp; ex[i]=lp; }
-    const pkp=Math.max(1,Math.floor(len*0.17)), s=new Float32Array(n);
+const STRINGS=[[0.9991,0.5],[1.0009,0.5],[0.5,0.42]];   // [frekans çarpanı, ses düzeyi]
+/* segs: [{f, dur (sn)}] tek tezene vuruşuyla çalınan bağlı cümle */
+function renderPhrase(segs, sr, strings){
+  strings=strings||STRINGS;
+  let total=0; segs.forEach(x=>total+=x.dur);
+  const tail=1.6, n=Math.floor(sr*(total+tail)), y=new Float32Array(n);
+  const bounds=[]; let acc=0; segs.forEach(x=>{ bounds.push(Math.floor(acc*sr)); acc+=x.dur; });
+  for(const [mult,amp] of strings){
+    const s=new Float32Array(n);
+    let seg=-1, Di=0, C=0, S=0.5, g=0.99, apIn=0, apOut=0, lpPrev=0, ex=null, exStart=0, exGain=1;
     for(let i=0;i<n;i++){
-      let v = i<len ? ex[i]-0.75*ex[(i+len-pkp)%len] : 0;
-      if(i>=Di+2){
-        const a=s[i-Di]*(1-fr)+s[i-Di-1]*fr, b=s[i-Di-1]*(1-fr)+s[i-Di-2]*fr;
-        v+=g*0.5*(a+b);
+      if(seg+1<segs.length && i>=bounds[seg+1]){
+        seg++;
+        const f=segs[seg].f*mult;
+        S=0.5*Math.min(1, 150/f); if(S<0.03) S=0.03;         // tizlerde daha az sönüm: ses incelip kaybolmasın
+        const D=sr/f-S; Di=Math.floor(D-0.1); const fr=D-Di; C=(1-fr)/(1+fr);
+        g=Math.pow(10,-3/(f*(mult<1?3.6:3.0)));
+        const per=Math.max(4,Math.round(sr/f));
+        ex=new Float32Array(per); let lp=0; const soft=Math.min(0.85, 0.35+f/4000);   // tizde daha yumuşak tezene
+        for(let k=0;k<per;k++){ lp=(1-soft)*(Math.random()*2-1)+soft*lp; ex[k]=lp; }
+        const pk=Math.max(1,Math.floor(per*0.14));
+        for(let k=per-1;k>=pk;k--) ex[k]-=0.7*ex[k-pk];
+        exStart=i; exGain = seg===0 ? 1 : 0.16;               // ilk nota tezene, sonrakiler parmak (çarpma)
+      }
+      let v=0;
+      if(ex && i-exStart<ex.length) v=exGain*ex[i-exStart];
+      if(i>=Di+1){
+        const xd=s[i-Di];
+        const ap=C*xd+apIn-C*apOut; apIn=xd; apOut=ap;
+        v+=g*((1-S)*ap+S*lpPrev); lpPrev=ap;
       }
       s[i]=v; y[i]+=amp*v;
     }
   }
-  let mx=0; for(let i=0;i<n;i++) mx=Math.max(mx,Math.abs(y[i]));
-  if(mx>0) for(let i=0;i<n;i++) y[i]*=0.85/mx;
+  let mx=0; for(let i=0;i<n;i++){ const a=Math.abs(y[i]); if(a>mx) mx=a; }
+  if(mx>0){ const k=0.8/mx; for(let i=0;i<n;i++) y[i]*=k; }
   return y;
 }
-function bufFor(f){
-  const k=f.toFixed(2);
-  if(!BUF[k]){ const d=pluckData(f,ctx.sampleRate,2.4), b=ctx.createBuffer(1,d.length,ctx.sampleRate); b.getChannelData(0).set(d); BUF[k]=b; }
-  return BUF[k];
+function phraseBuf(segs){
+  const key=segs.map(x=>x.f.toFixed(1)+':'+x.dur.toFixed(3)).join('|');
+  let b=BUF.get(key);
+  if(!b){
+    const d=renderPhrase(segs,ctx.sampleRate); b=ctx.createBuffer(1,d.length,ctx.sampleRate); b.getChannelData(0).set(d);
+    if(BUF.size>400) BUF.clear();
+    BUF.set(key,b);
+  }
+  return b;
 }
-function voice(f, when, dur){
+function voice(segs, when){
+  let dur=0; segs.forEach(x=>dur+=x.dur);
   const src=ctx.createBufferSource(), g=ctx.createGain();
-  src.buffer=bufFor(f); g.gain.setValueAtTime(0.9,when);
-  g.gain.setTargetAtTime(0, when+Math.max(0.03,dur), 0.06);
-  src.connect(g); g.connect(out); src.start(when); src.stop(when+dur+0.5);
+  src.buffer=phraseBuf(segs); g.gain.setValueAtTime(0.9,when);
+  g.gain.setTargetAtTime(0, when+dur+0.05, 0.09);              // sonraki vuruşa kadar çınlasın
+  src.connect(g); g.connect(out); src.start(when); src.stop(when+dur+0.8);
   const v={src,g}; LIVE.push(v); src.onended=()=>{ const i=LIVE.indexOf(v); if(i>=0) LIVE.splice(i,1); };
 }
 
@@ -254,15 +288,21 @@ let playing=false, pos=0, anchorT=0, anchorPos=0, nextEv=0, timer=null, lit=-2, 
 const s16 = () => 60/bpm/(SCORE.vurus||6);
 const curPos = () => playing ? anchorPos+(ctx.currentTime-anchorT)/s16() : pos;
 function tick(){
-  const horizon=ctx.currentTime+0.2;
+  const horizon=ctx.currentTime+0.25;
   while(nextEv<EVENTS.length){
     const e=EVENTS[nextEv], when=anchorT+(e.t-anchorPos)*s16();
     if(when>horizon) break;
-    if(e.f && when>ctx.currentTime-0.05){
-      const d=e.d*s16(), w=Math.max(when,ctx.currentTime);
-      if(e.gf){ const gl=Math.min(0.07,d/3); voice(e.gf,w,gl); voice(e.f,w+gl,d-gl); } else voice(e.f,w,d);
-    }
-    nextEv++;
+    if(!e.f){ nextEv++; continue; }
+    // bu notayla başlayan bağlı cümleyi topla
+    const u=s16(), segs=[]; let j=nextEv;
+    do{
+      const x=EVENTS[j], d=x.d*u;
+      if(x.gf){ const gl=Math.min(0.07,d/3); segs.push({f:x.gf,dur:gl},{f:x.f,dur:d-gl}); }
+      else segs.push({f:x.f,dur:d});
+      j++;
+    }while(j<EVENTS.length && EVENTS[j].leg && EVENTS[j].f);
+    if(when>ctx.currentTime-0.05) voice(segs, Math.max(when,ctx.currentTime));
+    nextEv=j;
   }
   if(curPos()>=TOTAL+1){
     if(document.getElementById('loop').checked){ pos=0; anchorPos=0; anchorT=ctx.currentTime+0.05; nextEv=0; }
@@ -298,7 +338,6 @@ function setBtn(){
 }
 function start(){
   try{ ensureCtx(); ctx.resume(); }catch(e){ showErr('Bu tarayıcıda ses açılamadı. Sayfayı başka bir tarayıcıda dene.'); return; }
-  EVENTS.forEach(e=>{ if(e.f) bufFor(e.f); if(e.gf) bufFor(e.gf); });
   if(pos>=TOTAL) pos=0;
   anchorT=ctx.currentTime+0.1; anchorPos=pos;
   nextEv=EVENTS.findIndex(e=>e.t>=pos-1e-6); if(nextEv<0) nextEv=EVENTS.length;
