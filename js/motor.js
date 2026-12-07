@@ -82,14 +82,19 @@ function keyLine(sig){
   sh.forEach(L=>{ if(sig[L]>0){ parts.push('^'+sharpName[L]); KOMA_SIG.push(sig[L]===5?0:sig[L]); } });
   return 'K:C exp '+parts.join(' ');
 }
+/* Çalışma kipleri: 'nota' (tam nota), 'ritim' (yalnızca ritim, tek çizgi), 'solfej' (söz yerine nota adları) */
+const OPT = { kip:'nota', adlar:true, harf:false, ezgi:true, metronom:false, say:false, artir:false, a:0, b:SCORE.measures.length-1 };
+const HARF = 'CDEFGAB';
 function buildAbc(perLine){
-  const sig=keySig(shift);
-  let out='X:1\nM:'+(SCORE.meter||'12/8')+'\nL:1/32\n%%vocalfont IBM Plex Sans 11\n'+keyLine(sig)+'\n';
+  const sig=keySig(shift), R=OPT.kip==='ritim', SF=OPT.kip==='solfej';
+  let out='X:1\nM:'+(SCORE.meter||'12/8')+'\nL:1/32\n%%vocalfont IBM Plex Sans 11\n%%barnumbers 1\n'+(R?'K:C clef=perc stafflines=1':keyLine(sig))+'\n';
+  if(R) KOMA_SIG=[];
+  const nl = SF ? 1 : (R ? 0 : NLYR);
   const lines = perLine===1 ? SCORE.lines.flat().map(x=>[x]) : SCORE.lines;
   NOTES=[]; let curMeter=SCORE.meter||'12/8';
   for(const ln of lines){
-    let mus=''; const W=[]; for(let i=0;i<NLYR;i++) W.push([]);
-    const any=new Array(NLYR).fill(false);
+    let mus=''; const W=[]; for(let i=0;i<nl;i++) W.push([]);
+    const any=new Array(nl).fill(false); let tiedIn=false;
     for(const mi of ln){
       const m=SCORE.measures[mi], st={};
       if(m.meter){ mus+='[M:'+m.meter+']'; curMeter=m.meter; }
@@ -110,29 +115,39 @@ function buildAbc(perLine){
           return p.a>0?'^':'_';
         };
         const next=m.notes[i+1];
-        const startsSlur = m.hasLyr && n.has && !n.tie && next && !next.rest && !next.has;
+        const lyr = !R && !SF;
+        const startsSlur = lyr && m.hasLyr && n.has && !n.tie && next && !next.rest && !next.has;
         const endsSlur = open && (!next || next.rest || next.has);
         let s='';
         if(n.tri && triLeft===0){ s+='(3'; triLeft=3; }
         if(triLeft>0) triLeft--;
         if(startsSlur){ s+='('; open=true; }
-        if(n.g){ const gp=transpose(n.g,shift); s+='{'+acc(gp,false)+abcName(gp)+'}'; }
         const tp=transpose(n.p,shift);
-        s+=acc(tp,true)+abcName(tp)+abcLen(n.w)+(n.tie?'-':'');
+        if(R){ s+='B'+abcLen(n.w)+(n.tie?'-':''); }
+        else{
+          if(n.g){ const gp=transpose(n.g,shift); s+='{'+acc(gp,false)+abcName(gp)+'}'; }
+          s+=acc(tp,true)+abcName(tp)+abcLen(n.w)+(n.tie?'-':'');
+        }
         if(endsSlur){ s+=')'; open=false; }
         mus+=s; pos+=n.d;
         if(m.manual && n.brk) mus+=' ';
-        for(let v=0;v<NLYR;v++){
-          const ok=x=>x&&x!=='_', t=n.syl[v];
-          // üst satırı boş, alt satırı dolu notada satır kaymasın diye boşluk hecesi koy
-          const later=n.syl.slice(v+1).some(ok);
-          W[v].push(ok(t)?t:(later?'~':'*')); if(ok(t)) any[v]=true;
+        if(SF){
+          const ad = OPT.harf ? HARF[tp.L] : TR[tp.L].toLowerCase();
+          W[0].push(OPT.adlar && !tiedIn ? ad : '*'); if(OPT.adlar) any[0]=true;
+          tiedIn=n.tie;
+        } else if(lyr){
+          for(let v=0;v<NLYR;v++){
+            const ok=x=>x&&x!=='_', t=n.syl[v];
+            // üst satırı boş, alt satırı dolu notada satır kaymasın diye boşluk hecesi koy
+            const later=n.syl.slice(v+1).some(ok);
+            W[v].push(ok(t)?t:(later?'~':'*')); if(ok(t)) any[v]=true;
+          }
         }
       });
       mus+=' '+(m.post||'|');
     }
     out+=mus+'\n';
-    for(let v=0;v<NLYR;v++) if(any[v]) out+='w: '+W[v].join(' ')+'\n';
+    for(let v=0;v<nl;v++) if(any[v]) out+='w: '+W[v].join(' ')+'\n';
   }
   return out;
 }
@@ -177,11 +192,22 @@ function render(){
 }
 const karar0 = (()=>{ const x=ACC.exec(SCORE.karar), L=LET.indexOf(x[1]); return {L,o:+x[3],a:x[2]?accVal(x[2]):SIG0[L]}; })();
 
+/* Metronom vuruşları: usulün bölünüşü, onaltılık biriminde. Eser verisinde "metronom" ile değiştirilebilir. */
+const VURUS = {'5/8':[4,6],'7/8':[4,4,6],'9/8':[4,4,4,6],'10/8':[4,6,4,6],'6/8':[6,6],'12/8':[6,6,6,6],'15/8':[6,6,6,6,6]};
+function beatGroups(meter){
+  const u=(SCORE.metronom||{})[meter]||VURUS[meter]; if(u) return u;
+  const [a,b]=meter.split('/').map(Number), total=a*16/b, unit=b===8?2:4, g=[];
+  for(let x=0;x<total;x+=unit) g.push(unit);
+  return g;
+}
+let CLICKS=[];
 /* ---------- Çalma sırası (dönüşler ve dolaplar açılır) ---------- */
 let EVENTS = [], TOTAL = 0;
 function buildEvents(){
   const M=SCORE.measures; let order=[];
-  if(SCORE.sira) order=SCORE.sira.slice();
+  const ranged = OPT.a>0 || OPT.b<M.length-1;
+  if(ranged){ for(let i=OPT.a;i<=OPT.b;i++) order.push(i); }
+  else if(SCORE.sira) order=SCORE.sira.slice();
   else{
     let i=0, start=0, pass=1, guard=0;
     while(i<M.length && guard++<2000){
@@ -197,8 +223,11 @@ function buildEvents(){
   const first={}; let c=0;
   SCORE.lines.flat().forEach(mi=>{ first[mi]=c; c+=M[mi].notes.length; });
   // NOTES sırası satır düzeninden bağımsız olarak ölçü sırasıdır
-  EVENTS=[]; let t=0, prev=null;
+  // her ölçünün usulü (ölçü içi usul değişimi sonraki ölçülere de geçer)
+  const meterOf=[]; { let cm=SCORE.meter||'12/8'; M.forEach((m,i)=>{ if(m.meter) cm=m.meter; meterOf[i]=cm; }); }
+  EVENTS=[]; CLICKS=[]; let t=0, prev=null;
   for(const mi of order){
+    { let ct=t; beatGroups(meterOf[mi]).forEach((g,k)=>{ CLICKS.push({t:ct, acc:k===0}); ct+=g; }); }
     M[mi].notes.forEach((n,k)=>{
       const idx=first[mi]+k;
       if(prev && prev.tieOpen && !n.rest){ prev.d+=n.d; prev.idx.push(idx); prev.tieOpen=n.tie; }
@@ -291,8 +320,16 @@ function voice(segs, when){
   const v={src,g}; LIVE.push(v); src.onended=()=>{ const i=LIVE.indexOf(v); if(i>=0) LIVE.splice(i,1); };
 }
 
+function blip(when, freq, dur, vol, type){
+  const o=ctx.createOscillator(), g=ctx.createGain(); o.type=type||'sine'; o.frequency.value=freq;
+  g.gain.setValueAtTime(0.0001,when); g.gain.exponentialRampToValueAtTime(vol,when+0.004); g.gain.exponentialRampToValueAtTime(0.0001,when+dur);
+  o.connect(g); g.connect(ctx.destination); o.start(when); o.stop(when+dur+0.02);
+}
+const tok = when => { blip(when,620,0.09,0.5,'triangle'); blip(when,1240,0.04,0.18,'sine'); };   // ritim kipinde nota vuruşu
+const click = (when,acc) => blip(when, acc?1900:1400, 0.035, acc?0.32:0.2, 'square');            // metronom
+
 /* ---------- Zamanlama ---------- */
-let playing=false, pos=0, anchorT=0, anchorPos=0, nextEv=0, timer=null, lit=-2, bpm=SCORE.tempo;
+let playing=false, pos=0, anchorT=0, anchorPos=0, nextEv=0, nextCl=0, timer=null, lit=-2, bpm=SCORE.tempo;
 const s16 = () => 60/bpm/(SCORE.vurus||6);
 const curPos = () => playing ? anchorPos+(ctx.currentTime-anchorT)/s16() : pos;
 function tick(){
@@ -301,6 +338,8 @@ function tick(){
     const e=EVENTS[nextEv], when=anchorT+(e.t-anchorPos)*s16();
     if(when>horizon) break;
     if(!e.f){ nextEv++; continue; }
+    if(OPT.kip==='ritim'){ if(when>ctx.currentTime-0.05) tok(Math.max(when,ctx.currentTime)); nextEv++; continue; }
+    if(!OPT.ezgi){ nextEv++; continue; }
     // bu notayla başlayan bağlı cümleyi topla
     const u=s16(), segs=[]; let j=nextEv;
     do{
@@ -312,14 +351,26 @@ function tick(){
     if(when>ctx.currentTime-0.05) voice(segs, Math.max(when,ctx.currentTime));
     nextEv=j;
   }
-  if(curPos()>=TOTAL+1){
-    if(document.getElementById('loop').checked){ pos=0; anchorPos=0; anchorT=ctx.currentTime+0.05; nextEv=0; }
-    else { stop(); pos=0; paint(-1); }
+  while(nextCl<CLICKS.length){
+    const c=CLICKS[nextCl], when=anchorT+(c.t-anchorPos)*s16();
+    if(when>horizon) break;
+    if(OPT.metronom && c.t>=anchorPos-1e-6 && when>ctx.currentTime-0.02) click(Math.max(when,ctx.currentTime), c.acc);
+    nextCl++;
+  }
+  if(nextEv>=EVENTS.length && nextCl>=CLICKS.length){
+    const endT=anchorT+(TOTAL-anchorPos)*s16();
+    if(document.getElementById('loop').checked){
+      if(endT<=horizon){   // döngü: tam vuruşunda baştan
+        if(OPT.artir){ bpm=Math.min(+tempoEl.max, bpm+4); tempoEl.value=bpm; document.getElementById('tempoVal').textContent=bpm+' vuruş/dk'; }
+        anchorT=endT; anchorPos=0; nextEv=0; nextCl=0;
+      }
+    } else if(ctx.currentTime>=endT+0.2){ stop(); pos=0; paint(-1); }
   }
 }
 function frame(){
   if(!playing) return;
   const p=curPos(); let i=-1;
+  if(p<0 || ctx.currentTime<anchorT-0.001){ requestAnimationFrame(frame); return; }
   for(let k=0;k<EVENTS.length;k++){ if(EVENTS[k].t<=p) i=k; else break; }
   if(i!==lit){ lit=i; paint(i,true); }
   requestAnimationFrame(frame);
@@ -344,17 +395,27 @@ function setBtn(){
   document.getElementById('playTxt').textContent=playing?'Durdur':'Çal';
   document.getElementById('playIcon').setAttribute('d',playing?'M2 1h4v12H2zM8 1h4v12H8z':'M2 1l11 6-11 6z');
 }
+let startPos=0;
 function start(){
   try{ ensureCtx(); ctx.resume(); }catch(e){ showErr('Bu tarayıcıda ses açılamadı. Sayfayı başka bir tarayıcıda dene.'); return; }
   if(pos>=TOTAL) pos=0;
-  anchorT=ctx.currentTime+0.1; anchorPos=pos;
+  let lead=0;
+  if(OPT.say){   // başlamadan önce bir ölçü say
+    let k=0; for(let i=0;i<CLICKS.length;i++){ if(CLICKS[i].acc && CLICKS[i].t<=pos+1e-6) k=i; }
+    const grp=[]; let j=k; do{ grp.push(CLICKS[j]); j++; }while(j<CLICKS.length && !CLICKS[j].acc);
+    const t0=grp[0].t, endM = j<CLICKS.length ? CLICKS[j].t : TOTAL;
+    grp.forEach(c=>click(ctx.currentTime+0.1+(c.t-t0)*s16(), c.acc));
+    lead=(endM-t0)*s16();
+  }
+  anchorT=ctx.currentTime+0.1+lead; anchorPos=pos; startPos=pos;
   nextEv=EVENTS.findIndex(e=>e.t>=pos-1e-6); if(nextEv<0) nextEv=EVENTS.length;
+  nextCl=CLICKS.findIndex(c=>c.t>=pos-1e-6); if(nextCl<0) nextCl=CLICKS.length;
   playing=true; lit=-2; setBtn();
   timer=setInterval(tick,25); tick(); requestAnimationFrame(frame);
 }
 function stop(){
   if(!playing) return;
-  pos=Math.min(curPos(),TOTAL); playing=false; clearInterval(timer); setBtn();
+  pos=Math.max(ctx.currentTime<anchorT?startPos:0, Math.min(curPos(),TOTAL)); playing=false; clearInterval(timer); setBtn();
   const now=ctx.currentTime;
   LIVE.forEach(v=>{ try{ v.g.gain.cancelScheduledValues(now); v.g.gain.setTargetAtTime(0,now,0.03); v.src.stop(now+0.25); }catch(e){} });
   LIVE.length=0;
@@ -379,6 +440,29 @@ function setShift(v){ shift=Math.max(-7,Math.min(7,v)); render(); }
 document.getElementById('tUp').addEventListener('click',()=>setShift(shift+1));
 document.getElementById('tDown').addEventListener('click',()=>setShift(shift-1));
 document.getElementById('tReset').addEventListener('click',()=>setShift(0));
+/* Çalışma kumandası */
+const $=id=>document.getElementById(id);
+function refresh(){ const was=playing; if(was) stop(); pos=0; render(); if(was) setTimeout(start,220); }
+document.querySelectorAll('[data-kip]').forEach(b=>b.addEventListener('click',()=>{
+  OPT.kip=b.dataset.kip;
+  document.querySelectorAll('[data-kip]').forEach(x=>x.setAttribute('aria-pressed', x===b));
+  $('solfejOpt').hidden = OPT.kip!=='solfej'; $('ezgiWrap').hidden = OPT.kip==='ritim';
+  if(OPT.kip==='ritim' && !OPT.metronom){ OPT.metronom=true; $('metronom').checked=true; }
+  const was=playing; if(was) stop(); render(); if(was) setTimeout(start,220);
+}));
+[['adlar','adlar'],['harf','harf']].forEach(([id,k])=>$(id).addEventListener('change',e=>{ OPT[k]=e.target.checked; const was=playing; if(was) stop(); render(); if(was) setTimeout(start,220); }));
+[['ezgi','ezgi'],['metronom','metronom'],['say','say'],['artir','artir']].forEach(([id,k])=>$(id).addEventListener('change',e=>{ OPT[k]=e.target.checked; }));
+const NM=SCORE.measures.length, aEl=$('olcuA'), bEl=$('olcuB');
+aEl.max=bEl.max=NM; aEl.value=1; bEl.value=NM; $('olcuN').textContent=NM;
+function setRange(){
+  let a=Math.max(1,Math.min(NM,+aEl.value||1)), b=Math.max(1,Math.min(NM,+bEl.value||NM)); if(b<a) b=a;
+  aEl.value=a; bEl.value=b; OPT.a=a-1; OPT.b=b-1;
+  if((a>1||b<NM) && !$('loop').checked) $('loop').checked=true;
+  refresh();
+}
+aEl.addEventListener('change',setRange); bEl.addEventListener('change',setRange);
+$('olcuTum').addEventListener('click',()=>{ aEl.value=1; bEl.value=NM; setRange(); });
+$('kararSes').addEventListener('click',()=>{ try{ ensureCtx(); ctx.resume(); voice([{f:freqOf(transpose(karar0,shift)),dur:1.6}], ctx.currentTime+0.05); }catch(e){} });
 let rz; addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(()=>{ if((scoreEl.clientWidth<560?1:2)!==lastPerLine) render(); },200); });
 
 tempoEl.value=bpm; document.getElementById('tempoVal').textContent=bpm+' vuruş/dk';

@@ -34,12 +34,39 @@
       <button class="ghost" id="tReset" type="button">Sıfırla</button>
     </div>
   </div>
-  <label class="chk" for="loop"><input id="loop" type="checkbox">Bitince baştan çal</label>
+  <label class="chk" for="loop"><input id="loop" type="checkbox">Döngü</label>
+</section>
+
+<section class="work" aria-label="Çalışma">
+  <div class="seg" role="group" aria-label="Çalışma kipi">
+    <button type="button" data-kip="nota" aria-pressed="true">Nota</button>
+    <button type="button" data-kip="ritim" aria-pressed="false">Ritim okuma</button>
+    <button type="button" data-kip="solfej" aria-pressed="false">Solfej</button>
+  </div>
+  <div class="opts" id="solfejOpt" hidden>
+    <label class="chk" for="adlar"><input id="adlar" type="checkbox" checked>Nota adları</label>
+    <label class="chk" for="harf"><input id="harf" type="checkbox">Harfle (A B C)</label>
+    <button class="ghost" id="kararSes" type="button">Karar sesini ver</button>
+  </div>
+  <div class="opts">
+    <label class="chk" id="ezgiWrap" for="ezgi"><input id="ezgi" type="checkbox" checked>Ezgi sesi</label>
+    <label class="chk" for="metronom"><input id="metronom" type="checkbox">Metronom</label>
+    <label class="chk" for="say"><input id="say" type="checkbox">Önce bir ölçü say</label>
+  </div>
+  <div class="opts">
+    <span class="lab">Ölçü</span>
+    <input class="num" id="olcuA" type="number" min="1" value="1" aria-label="İlk ölçü">
+    <span>ile</span>
+    <input class="num" id="olcuB" type="number" min="1" value="1" aria-label="Son ölçü">
+    <span class="muted">arası (toplam <span id="olcuN"></span>)</span>
+    <button class="ghost" id="olcuTum" type="button">Tümü</button>
+    <label class="chk" for="artir"><input id="artir" type="checkbox">Her turda tempo +4</label>
+  </div>
 </section>
 
 <section class="sheet"><div id="score" aria-label="Nota"></div></section>
 <p id="err" hidden></p>
-<p class="hint">Bir notaya dokun, çalma oradan başlasın. Transpoze hem yazılı notayı hem sesi değiştirir.</p>
+<p class="hint">Bir notaya dokun, çalma oradan başlasın. Zor bir yeri çalışmak için ölçü aralığını seç, döngü kendiliğinden açılır.</p>
 <div id="sozluk"></div>
 
 </main>
