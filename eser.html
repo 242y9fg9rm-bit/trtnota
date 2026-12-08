@@ -6,7 +6,7 @@
 <title>TRT Nota</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/site.css?v=8">
 </head>
 <body>
 <main>
@@ -78,7 +78,7 @@
   const fail = t => { const e=document.getElementById('err'); e.textContent=t; e.hidden=false; document.getElementById('baslik').textContent='Eser bulunamadı'; };
   if(!/^\d+$/.test(no||'')) return fail('Adreste eser numarası yok. Listeye dönüp bir eser seç.');
   let e;
-  try{ const r=await fetch('eserler/'+no+'.json'); if(!r.ok) throw 0; e=await r.json(); }
+  try{ const r=await fetch('eserler/'+no+'.json?v=8'); if(!r.ok) throw 0; e=await r.json(); }
   catch(x){ return fail('Bu numarayla bir eser yok: '+no); }
   document.title = e.baslik+' · TRT Nota';
   document.getElementById('baslik').textContent = e.baslik;
@@ -88,7 +88,7 @@
   rows.forEach(([k,v])=>{ if(!v) return; const li=document.createElement('li'), s=document.createElement('span'); s.textContent=k; li.append(s, v); ul.append(li); });
   (e.sozluk||[]).forEach(g=>{ const p=document.createElement('p'), b=document.createElement('b'); p.className='gloss'; b.textContent=g.k+': '; p.append(b, g.a); document.getElementById('sozluk').append(p); });
   window.SCORE = e;
-  const s = document.createElement('script'); s.src='js/motor.js'; document.body.append(s);
+  const s = document.createElement('script'); s.src='js/motor.js?v=8'; document.body.append(s);
 })();
 </script>
 </body>

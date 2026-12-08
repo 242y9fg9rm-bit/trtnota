@@ -395,8 +395,23 @@ function setBtn(){
   document.getElementById('playTxt').textContent=playing?'Durdur':'Çal';
   document.getElementById('playIcon').setAttribute('d',playing?'M2 1h4v12H2zM8 1h4v12H8z':'M2 1l11 6-11 6z');
 }
+/* iPhone ve iPad'de yan taraftaki sessiz anahtarı açıkken tarayıcı sesi kısılır.
+   Sessiz bir ses dosyasını çalmak cihazı "müzik çalıyor" kipine alır ve ses yine duyulur. */
+let sessiz=null;
+function unmuteIOS(){
+  try{
+    if(!sessiz){
+      const n=2205, buf=new ArrayBuffer(44+n*2), v=new DataView(buf), w=(o,t)=>{ for(let i=0;i<t.length;i++) v.setUint8(o+i,t.charCodeAt(i)); };
+      w(0,'RIFF'); v.setUint32(4,36+n*2,true); w(8,'WAVEfmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+      v.setUint32(24,22050,true); v.setUint32(28,44100,true); v.setUint16(32,2,true); v.setUint16(34,16,true); w(36,'data'); v.setUint32(40,n*2,true);
+      sessiz=new Audio(URL.createObjectURL(new Blob([buf],{type:'audio/wav'}))); sessiz.loop=true; sessiz.setAttribute('playsinline','');
+    }
+    const p=sessiz.play(); if(p&&p.catch) p.catch(()=>{});
+  }catch(e){}
+}
 let startPos=0;
 function start(){
+  unmuteIOS();
   try{ ensureCtx(); ctx.resume(); }catch(e){ showErr('Bu tarayıcıda ses açılamadı. Sayfayı başka bir tarayıcıda dene.'); return; }
   if(pos>=TOTAL) pos=0;
   let lead=0;
@@ -419,6 +434,7 @@ function stop(){
   const now=ctx.currentTime;
   LIVE.forEach(v=>{ try{ v.g.gain.cancelScheduledValues(now); v.g.gain.setTargetAtTime(0,now,0.03); v.src.stop(now+0.25); }catch(e){} });
   LIVE.length=0;
+  try{ if(sessiz) sessiz.pause(); }catch(e){}
 }
 function seekToNote(ix){
   const k=EVENTS.findIndex(e=>e.idx.includes(ix)); if(k<0) return;
@@ -440,8 +456,9 @@ function setShift(v){ shift=Math.max(-7,Math.min(7,v)); render(); }
 document.getElementById('tUp').addEventListener('click',()=>setShift(shift+1));
 document.getElementById('tDown').addEventListener('click',()=>setShift(shift-1));
 document.getElementById('tReset').addEventListener('click',()=>setShift(0));
-/* Çalışma kumandası */
+/* Çalışma kumandası. Sayfanın eski bir kopyası önbellekte kalmışsa bu düğmeler yoktur; o durumda atla, nota ve ses yine çalışsın. */
 const $=id=>document.getElementById(id);
+if($('olcuA') && $('kararSes')){
 function refresh(){ const was=playing; if(was) stop(); pos=0; render(); if(was) setTimeout(start,220); }
 document.querySelectorAll('[data-kip]').forEach(b=>b.addEventListener('click',()=>{
   OPT.kip=b.dataset.kip;
@@ -463,6 +480,7 @@ function setRange(){
 aEl.addEventListener('change',setRange); bEl.addEventListener('change',setRange);
 $('olcuTum').addEventListener('click',()=>{ aEl.value=1; bEl.value=NM; setRange(); });
 $('kararSes').addEventListener('click',()=>{ try{ ensureCtx(); ctx.resume(); voice([{f:freqOf(transpose(karar0,shift)),dur:1.6}], ctx.currentTime+0.05); }catch(e){} });
+}
 let rz; addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(()=>{ if((scoreEl.clientWidth<560?1:2)!==lastPerLine) render(); },200); });
 
 tempoEl.value=bpm; document.getElementById('tempoVal').textContent=bpm+' vuruş/dk';

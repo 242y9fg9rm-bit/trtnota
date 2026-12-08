@@ -6,7 +6,7 @@
 <title>TRT Nota</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/site.css?v=8">
 </head>
 <body>
 <main>
@@ -45,7 +45,7 @@ function draw(){
   if(!hit.length){ const p=document.createElement('p'); p.className='empty'; p.textContent = ESERLER.length ? 'Bu aramaya uyan eser yok. Daha kısa bir kelime dene.' : 'Henüz eser yok.'; list.append(p); }
   count.textContent = words.length ? hit.length+' sonuç, toplam '+ESERLER.length+' eser' : ESERLER.length+' eser';
 }
-fetch('eserler/index.json').then(r=>r.json()).then(d=>{
+fetch('eserler/index.json?v=8').then(r=>r.json()).then(d=>{
   ESERLER = d.map(e=>Object.assign(e,{_k:norm([e.no,e.baslik,e.yore,e.kimden,e.derleyen,e.notayaAlan,e.usul].join(' '))}));
   draw();
 }).catch(()=>{ count.textContent='Eser listesi yüklenemedi. Sayfayı yenile.'; });
