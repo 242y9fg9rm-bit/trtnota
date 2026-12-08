@@ -6,7 +6,7 @@
 <title>TRT Nota</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=8">
+<link rel="stylesheet" href="css/site.css?v=9">
 </head>
 <body>
 <main>
@@ -26,12 +26,21 @@
     <div class="row"><input id="tempo" type="range" min="40" max="260" step="1" value="96"><span class="val" id="tempoVal"></span></div>
   </div>
   <div class="ctl">
-    <span class="lab">Transpoze</span>
+    <span class="lab">Transpoze (nota ve ses)</span>
     <div class="row">
       <button class="step" id="tDown" type="button" aria-label="Yarım ses aşağı">−</button>
       <div class="karar" id="karar" aria-live="polite"></div>
       <button class="step" id="tUp" type="button" aria-label="Yarım ses yukarı">+</button>
       <button class="ghost" id="tReset" type="button">Sıfırla</button>
+    </div>
+  </div>
+  <div class="ctl">
+    <span class="lab">Yalnız ses</span>
+    <div class="row">
+      <button class="step" id="sDown" type="button" aria-label="Sesi yarım ses pesleştir">−</button>
+      <div class="karar ses" id="sesAd" aria-live="polite"></div>
+      <button class="step" id="sUp" type="button" aria-label="Sesi yarım ses tizleştir">+</button>
+      <button class="ghost" id="sReset" type="button">Sıfırla</button>
     </div>
   </div>
   <label class="chk" for="loop"><input id="loop" type="checkbox">Döngü</label>
@@ -78,7 +87,7 @@
   const fail = t => { const e=document.getElementById('err'); e.textContent=t; e.hidden=false; document.getElementById('baslik').textContent='Eser bulunamadı'; };
   if(!/^\d+$/.test(no||'')) return fail('Adreste eser numarası yok. Listeye dönüp bir eser seç.');
   let e;
-  try{ const r=await fetch('eserler/'+no+'.json?v=8'); if(!r.ok) throw 0; e=await r.json(); }
+  try{ const r=await fetch('eserler/'+no+'.json?v=9'); if(!r.ok) throw 0; e=await r.json(); }
   catch(x){ return fail('Bu numarayla bir eser yok: '+no); }
   document.title = e.baslik+' · TRT Nota';
   document.getElementById('baslik').textContent = e.baslik;
@@ -88,7 +97,7 @@
   rows.forEach(([k,v])=>{ if(!v) return; const li=document.createElement('li'), s=document.createElement('span'); s.textContent=k; li.append(s, v); ul.append(li); });
   (e.sozluk||[]).forEach(g=>{ const p=document.createElement('p'), b=document.createElement('b'); p.className='gloss'; b.textContent=g.k+': '; p.append(b, g.a); document.getElementById('sozluk').append(p); });
   window.SCORE = e;
-  const s = document.createElement('script'); s.src='js/motor.js?v=8'; document.body.append(s);
+  const s = document.createElement('script'); s.src='js/motor.js?v=9'; document.body.append(s);
 })();
 </script>
 </body>

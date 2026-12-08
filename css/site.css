@@ -73,3 +73,4 @@ input[type=range]{accent-color:var(--accent);width:150px;max-width:40vw}
 .opts .lab{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
 .num{width:58px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:none;font-variant-numeric:tabular-nums}
 .muted{color:var(--muted)}
+.karar.ses{min-width:190px}

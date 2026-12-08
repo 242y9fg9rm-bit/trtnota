@@ -60,6 +60,9 @@ const NLYR = Math.max(0,...SCORE.measures.map(m=>Math.max(0,...m.notes.map(n=>n.
 
 /* ---------- ABC üret ---------- */
 let shift = 0, KOMA_SIG = [];
+/* Yalnız ses transpozesi: nota yazıldığı gibi kalır, duyulan ses yarım ses adımlarıyla kayar (akort değiştirmek gibi) */
+let sesShift = 0;
+const sesCarpani = () => { const m=((sesShift%12)+12)%12, oc=Math.floor(sesShift/12); return Math.pow(2,(IV[m][1]+53*oc)/53); };
 function abcName(p){
   const l=LET[p.L];
   return p.o>=5 ? l.toLowerCase()+"'".repeat(p.o-5) : l+','.repeat(4-p.o);
@@ -188,7 +191,13 @@ function render(){
   buildEvents();
   const k=transpose(karar0,shift);
   document.getElementById('karar').innerHTML='Karar '+trName(k)+'<small>'+(shift===0?'yazıldığı gibi':(shift>0?'+':'−')+Math.abs(shift)+' yarım ses')+'</small>';
+  sesLabel();
   paint(-1); lit=-2;
+}
+function sesLabel(){
+  const el=document.getElementById('sesAd'); if(!el) return;
+  const yazili=transpose(karar0,shift), duyulan=transpose(yazili,sesShift);
+  el.innerHTML = sesShift===0 ? 'Yazıldığı gibi<small>nota ve ses aynı</small>' : trName(yazili)+' yazılır, '+trName(duyulan)+' duyulur<small>'+(sesShift>0?'+':'−')+Math.abs(sesShift)+' yarım ses</small>';
 }
 const karar0 = (()=>{ const x=ACC.exec(SCORE.karar), L=LET.indexOf(x[1]); return {L,o:+x[3],a:x[2]?accVal(x[2]):SIG0[L]}; })();
 
@@ -232,11 +241,11 @@ function buildEvents(){
       const idx=first[mi]+k;
       if(prev && prev.tieOpen && !n.rest){ prev.d+=n.d; prev.idx.push(idx); prev.tieOpen=n.tie; }
       else{
-        const f=n.rest?0:freqOf(transpose(n.p,shift)), last=EVENTS[EVENTS.length-1];
+        const SC=sesCarpani(), f=n.rest?0:freqOf(transpose(n.p,shift))*SC, last=EVENTS[EVENTS.length-1];
         // bağlı çalınacak mı: hece almayan nota (söz bölümü) ya da otuzikilik süsleme (saz bölümü); aynı perde yeniden vurulur
         const leg = !!(f && last && last.f && Math.abs(last.f-f)>0.01 && !n.g &&
           ((M[mi].hasLyr && !n.has) || (!M[mi].hasLyr && n.w<1 && last.w<1)));
-        prev={t, d:n.d, w:n.w, idx:[idx], mi, f, gf:n.g?freqOf(transpose(n.g,shift)):0, tieOpen:n.tie, leg};
+        prev={t, d:n.d, w:n.w, idx:[idx], mi, f, gf:n.g?freqOf(transpose(n.g,shift))*SC:0, tieOpen:n.tie, leg};
         EVENTS.push(prev);
       }
       t+=n.d;
@@ -479,7 +488,13 @@ function setRange(){
 }
 aEl.addEventListener('change',setRange); bEl.addEventListener('change',setRange);
 $('olcuTum').addEventListener('click',()=>{ aEl.value=1; bEl.value=NM; setRange(); });
-$('kararSes').addEventListener('click',()=>{ try{ ensureCtx(); ctx.resume(); voice([{f:freqOf(transpose(karar0,shift)),dur:1.6}], ctx.currentTime+0.05); }catch(e){} });
+$('kararSes').addEventListener('click',()=>{ try{ ensureCtx(); ctx.resume(); voice([{f:freqOf(transpose(karar0,shift))*sesCarpani(),dur:1.6}], ctx.currentTime+0.05); }catch(e){} });
+}
+if($('sUp')){
+  const setSes=v=>{ sesShift=Math.max(-12,Math.min(12,v)); buildEvents(); sesLabel(); };
+  $('sUp').addEventListener('click',()=>setSes(sesShift+1));
+  $('sDown').addEventListener('click',()=>setSes(sesShift-1));
+  $('sReset').addEventListener('click',()=>setSes(0));
 }
 let rz; addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(()=>{ if((scoreEl.clientWidth<560?1:2)!==lastPerLine) render(); },200); });
 
