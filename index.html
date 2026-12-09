@@ -6,7 +6,7 @@
 <title>TRT Nota</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=9">
+<link rel="stylesheet" href="css/site.css?v=10">
 </head>
 <body>
 <main>
@@ -39,13 +39,14 @@ function draw(){
     a.href='eser.html?no='+e.no;
     const no=document.createElement('span'); no.className='no'; no.textContent=e.no;
     const t=document.createElement('span'); t.className='t'; t.textContent=e.baslik;
+    if(!e.onay){ const k=document.createElement('span'); k.className='tag'; k.textContent='kontrol bekliyor'; t.append(' ',k); }
     const m=document.createElement('span'); m.className='m'; m.textContent=[e.yore,e.usul].filter(Boolean).join(' · ');
     a.append(no,t,m); li.append(a); list.append(li);
   });
   if(!hit.length){ const p=document.createElement('p'); p.className='empty'; p.textContent = ESERLER.length ? 'Bu aramaya uyan eser yok. Daha kısa bir kelime dene.' : 'Henüz eser yok.'; list.append(p); }
   count.textContent = words.length ? hit.length+' sonuç, toplam '+ESERLER.length+' eser' : ESERLER.length+' eser';
 }
-fetch('eserler/index.json?v=9').then(r=>r.json()).then(d=>{
+fetch('eserler/index.json?v=10').then(r=>r.json()).then(d=>{
   ESERLER = d.map(e=>Object.assign(e,{_k:norm([e.no,e.baslik,e.yore,e.kimden,e.derleyen,e.notayaAlan,e.usul].join(' '))}));
   draw();
 }).catch(()=>{ count.textContent='Eser listesi yüklenemedi. Sayfayı yenile.'; });
