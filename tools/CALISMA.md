@@ -36,8 +36,9 @@ Nota dizgisi `n`: `Harf[#|b|n|{koma}]Oktav/süre[t][~][:söz1;söz2;...]`
 - Yanıtlar Türkçe, kelimeler arasında tire kullanılmaz.
 - Kaynak repertukul.com olan eserlerde toplu çekme yapılmaz; dosyaları Mutlu yükler.
 
-## Durum (9 Aralık 2026)
-Sitede 16 eser: No 1 ile 10, 13, 14, 15, 61, 98, 4506. Hiçbiri henüz onaylanmadı (`onay` yok).
-Sıradaki: No 11 (El Vurup Yâremi İncitme Tabip, 3 sayfa) ve No 12 (4 sayfa) yüklendi ama işlenmedi; PDF'lerin yeniden yüklenmesi gerekir.
-Açık sorular: No 5'te "TEK KA PI DAN" ölçüsündeki do bekar mı diyez mi; No 2'de çift saplı varyantlar; No 61 ve 98 için tempo (100 verildi).
+## Durum (9 Aralık 2026, gece)
+Sitede 18 eser: No 1 ile 15, 61, 98, 4506. Hiçbiri henüz onaylanmadı (`onay` yok).
+Son eklenenler: No 11 (El Vurup Yâremi İncitme Tabip) ve No 12 (Merdivenden İnerken). Sıradaki: No 16 ve sonrası; PDF'leri Mutlu yükler.
+Donanımda iki işaret olunca (No 12: si bemol 2 ve mi bemol) koma rakamı ilk işaretin üstüne yazılır (`komaMark` içinde `ust`).
+Açık sorular: No 5'te "TEK KA PI DAN" ölçüsündeki do bekar mı diyez mi; No 2'de çift saplı varyantlar; No 61 ve 98 için tempo (100 verildi); No 11'de nakaratın son üç ölçüsü (Can ile cânanı / Aşk ile pervane) kağıtta dönüş işareti olmadan iki söz satırıyla yazılı, şimdilik bir kez çalınıyor; No 12'de röprizde baştaki saz iki kez çalınıyor.
 Sırada bekleyen özellikler: dokunarak ritim vurma ve puanlama, mikrofonla solfej denetimi.

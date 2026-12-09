@@ -159,10 +159,11 @@ function buildAbc(perLine){
 let ELS = [], lastPerLine = 0;
 const scoreEl = document.getElementById('score');
 const SVGNS='http://www.w3.org/2000/svg';
-function komaMark(accEl, num){
+function komaMark(accEl, num, ust){
   if(!accEl||!num) return;
   const b=accEl.getBBox(), t=document.createElementNS(SVGNS,'text');
-  t.setAttribute('x', b.x+b.width+0.5); t.setAttribute('y', b.y+5);
+  // ust: donanımda arkasından başka işaret geliyorsa rakam işaretin üstüne yazılır (yana sığmaz)
+  t.setAttribute('x', ust ? b.x+1 : b.x+b.width+0.5); t.setAttribute('y', ust ? b.y-1.5 : b.y+5);
   t.setAttribute('font-size','9'); t.setAttribute('font-weight','600'); t.setAttribute('class','koma');
   t.textContent=num; accEl.parentNode.appendChild(t);
 }
@@ -181,7 +182,7 @@ function render(){
   // koma rakamları: donanımda ve nota önündeki değiştiricilerde
   scoreEl.querySelectorAll('.abcjs-key-signature').forEach(g=>{
     const accs=[...g.querySelectorAll('[data-name^="accidentals"]')];
-    accs.forEach((a,i)=>komaMark(a, KOMA_SIG[i]));
+    accs.forEach((a,i)=>komaMark(a, KOMA_SIG[i], i<accs.length-1));
   });
   NOTES.forEach((n,i)=>{
     if(!n.koma) return;

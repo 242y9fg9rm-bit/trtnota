@@ -379,7 +379,96 @@ p15={"no":15,"baslik":"Düngürcüler Geldi Sıra Sıra Dizildi","yore":"Erzurum
  {"pre":"|:","n":L(X1,"İŞ;İŞ;BEN","TE;TE;GİT","BEN;BEN;TİK","Gİ;Gİ;TEN")},{"n":L(X2,"DE;DE;SON","RİM;RİM;RA",ANM,NAM3)},{"n":L(X3,"ŞEN;ŞEN;GEN",R("OL",3),R("SUN",3),R("E",3))},{"n":H15("C5",VZ)},
  {"n":L(Y5,"ŞEN;ŞEN;GEN",R("OL",3),R("SUN",3),R("E",3))},{"n":H15("B4",VZ)},{"n":L(Y7,"ŞEN;ŞEN;GEN",R("OL",3),R("SU",3),R("NE",3))},{"post":":|","n":H15("A4",VZ)}
 ]}
-YENI=[p10,p13,p14,p15]
+# ---- No 11
+SZ11="A4/2 A4/1 A4/1~ A4/1 A4/1 A4/2 A4/2 A4/1 A4/1~ A4/1 A4/1 A4/2"
+G1_11="A4/2 E5/1 E5/1 E5/2 E5/2 E5/2 E5/1 D5/1~ D5/1 D5/1 D5/2"
+G2_11="C5/.5 B4/.5 C5/.5 D5/.5 D5/2 D5/1 C5/1 D5/1 C5/1 D5/2 D5/1 D5/1 C5/1 B4/1 A4/2"
+G4_11="A4/2 A4/1 A4/1 C5/1 B4/1 C5/1 B4/1 B4/2 B4/1 A4/1~ A4/1 A4/1 A4/2"
+p11={"no":11,"baslik":"El Vurup Yâremi İncitme Tabip","yore":"Tokat / Zile","kimden":"Sadık Doğanay","derleyen":"Ali Ekber Çiçek","derlemeTarihi":"16.1.1970","notayaAlan":"Nida Tüfekçi","inceleme":"7.6.1970","usul":"4/4",
+"meter":"4/4","vurus":4,"tempo":104,"karar":"A4","donanim":["B{-2}"],
+"lines":[[i,i+1] for i in range(0,42,2)]+[[42]],
+"sozluk":[{"k":"Fâni","a":"ölümlü"},{"k":"Hicrân","a":"keder, acı"},{"k":"Virâne","a":"yıkılmış, terkedilmiş yer"},{"k":"Tahmül (tahammül)","a":"dayanma, direnme gücü"},{"k":"Geşt ü güzâr etmek","a":"gezmek, dolaşmak"},{"k":"Pervane","a":"fırıldak, çark, döngü"}],
+"measures":[
+ {"n":G1_11},{"post":":|","n":G2_11},
+ {"pre":"|:","n":"A4/2 A4/2 C5/1 B4/1 C5/1 B4/1 C5/2 C5/1 B4/1 B4/2 B4/1 A4/1"},{"n":G4_11},
+ {"n":"A4/2 A4/1 A4/1 D5/2 C5/2 B4/2 B4/1 A4/1~ A4/1 A4/1 A4/2"},{"post":":|","n":SZ11},
+ {"n":"G5/2:EL;DERT A5/2:VU;EH A5/2:RUP;Lİ A5/2:YÂ;O A5/4:RE;LAN A5/1:Mİ;LAR F#5/1 G5/1 F5/1"},
+ {"n":"G5/2:İN;DER A5/3:CİT;MA G5/1 Bn5/1:ME;NA A5/1 A5/4:TA;GE A5/3:BİP;LİR z/1"},
+ {"n":"F#5/1:İN;DER G5/1 A5/3:CİT;MA G5/1 Bn5/1:ME;NA A5/1 A5/4:TA;GE A5/1:BİP;LİR F5/1 G5/2"},
+ {"n":"G5/1 F#5/1 G5/1 F5/1 G5/1 F5/1 G5/1 F5/1 G5/1 F5/1 G5/1 F5/1 G5/1 F5/1 G5/2"},
+ {"n":"F#5/1.5 G5/.5 A5/1 A5/1 A5/1 G5/1 A5/2 A5/1 G5/1 A5/2 A5/1 G5/1 A5/2"},
+ {"n":"G5/1 F#5/1 G5/1 A4/1 G5/1 F5/1 G5/1 A4/1 G5/1 F5/1 G5/1 A4/1 G5/1 F5/1 G5/1 A4/1"},
+ {"n":"F#5/1.5 G5/.5 A5/1 A5/1 A5/1 G5/1 A5/1 A4/1 A5/1 G5/1 A5/1 A4/1 A5/1 G5/1 A5/1 A4/1"},
+ {"n":"A4/4 z/2 A4/2 A4/4 z/2 A4/2"},
+ {"n":"F#5/1:BİL;EL G5/1 A5/2:MEM;BET A5/1:SI;DE A5/3:HAT;A A5/3:BUL;RA F5/1 G5/2~:MAZ;YAN G5/2"},
+ {"n":"G5/2:HİC;DER G5/3:RÂ;MA F#5/1 G5/1:NE;NIN F5/1 G5/2:LER;BU G5/.5 A5/.5 F5/1 G5/3:VAR;LUR z/1"},
+ {"n":"F#5/2:DERT;SA F5/1:VU;DIK F5/1~:RUP;DER F5/2 F5/1:DA;Kİ E5/1 F5/3:YÂ;KİM E5/1 E5/3:REM;DE z/1"},
+ {"n":"E5/2:EY;NE E5/4:LER;VAR E5/.5:SİN;KİM Fn5/.5 D5/1 E5/3:DER;Bİ D5/1 D5/3:MAN;LİR z/1"},
+ {"n":"C5/2:HER;GEŞ D5/2:CAN;TÜ D5/1:KA;GÜ C5/1 D5/1:BÛL;ZÂR C5/1 D5/4:ET;ET C5/1:MEZ;DİM B4/1 A4/2"},
+ {"n":"A4/2:Vİ;EL C5/2:RÂ;DE C5/1 B4/1 C5/1:NE;NE B4/1 C5/3:LER;LER B4/1 B4/3:VAR;VAR z/1"},
+ {"n":"B4/2:Vİ;EL B4/2~:RÂ;DE B4/1 A4/1 A4/2:NE;NE B4/3:LER;LER A4/1 A4/3:VAR;VAR z/1"},
+ {"n":"A4/2:Vİ;EL A4/2:RÂ;DE D5/1 B4/1 C5/2:NE;NE B4/3:LER;LER A4/1 A4/4:VAR;VAR"},
+ {"n":SZ11},
+ {"n":"D5/2:DERT;SA E5/1:VU;DIK E5/1~:RUP;DER E5/2 E5/1:DA;Kİ D5/1 E5/3:YÂ;KİM D5/1 D5/3:REM;DE z/1"},
+ {"n":"C5/2:EY;NE D5/2:LER;VAR D5/1 C5/1 D5/1:SİN;KİM C5/1 D5/3:DER;Bİ B4/1 C5/3:MAN;LİR z/1"},
+ {"n":"C5/2:HER;GEŞ C5/2:CAN;TÜ C5/2:TAH;GÜ C5/1:MÜL;ZAR B4/1 C5/3:ET;ET B4/1 B4/3:MEZ;DİM z/1"},
+ {"n":"B4/2:Vİ;EL B4/4:RÂ;DE B4/1:NE;NE A4/1 B4/3:LER;LER A4/1 A4/4:VAR;VAR"},
+ {"n":"A4/2:Vİ;EL A4/2:RÂ;DE D5/1 B4/1 C5/1:NE;NE B4/1 B4/3:LER;LER A4/1 A4/3:VAR;VAR z/1"},
+ {"n":SZ11},
+ {"pre":"|:","n":G1_11},{"post":":|","n":G2_11},
+ {"n":"A4/2 A4/2 C5/1 B4/1 C5/1 B4/1 C5/2 C5/1 B4/1~ B4/2 B4/1 A4/1"},{"n":G4_11},
+ {"n":"A4/2 A4/2 D5/2 C5/2 B4/2 B4/1 A4/1~ A4/1 A4/1 A4/2"},{"n":SZ11},
+ {"n":"D5/2:VAY;VAY E5/4:DÜN;DÜN E5/2:YA;YA E5/3:DÜN;DÜN D5/1 D5/3:YA;YA z/1"},
+ {"n":"E5/.5:FÂ;FÂ D5/1.5 D5/2~:Nİ;Nİ D5/2 D5/1:SİN;SİN C5/1 D5/4:DÜN;DÜN C5/1:YA;YA B4/1 A4/2"},
+ {"n":"A4/2:VAY;VAY E5/4:DÜN;DÜN E5/1:YA;YA D5/1 E5/3:DÜN;DÜN D5/1 D5/3:YA;YA z/1"},
+ {"n":"E5/.5:YA;YA D5/1.5 D5/2~:LAN;LAN D5/2 D5/1:SIN;SIN C5/1 D5/3:DÜN;DÜN B4/1 C5/3:YA;YA z/1"},
+ {"n":"C5/2:CA;AŞK C5/1:Nİ;İ C5/1~:LE;LE C5/1 B4/1 C5/1:CÂ;PER B4/1 C5/3:NA;VA B4/1 B4/4:NI;NE"},
+ {"n":"B4/2:A;DÖ B4/2~:LAN;NER B4/1 A4/1 B4/1:SIN;SİN A4/1 B4/3:DÜN;DÜN A4/1 A4/4:YA;YA"},
+ {"n":"A4/2:A;YA A4/2:LAN;LAN D5/1 B4/1 C5/1:SIN;SIN B4/1 B4/3:DÜN;DÜN A4/1 A4/4:YA;YA"},
+ {"post":"|]","n":SZ11}
+]}
+
+# ---- No 12
+K1="D5/1{0} En5/1 , F5/4{1} , E5/2 , Eb5/2{2} D5/2 , E5/2{3} D5/2 C5/2"
+K2="D5/6{0} , E5/2{1} , G5/3{2} F#5/1 , E5/1 D5/1 C5/1 B4/1 D5/2"
+K3="C5/4{0} , C5/4 , B4/2 C5/2 , D5/2 z/4"
+K4="B4/3{0} A4/1 , B4/2 C5/2{1} , B4/2{2} A4/2 , C5/2 A4/2 A4/2{3}"
+K5="A4/4{0} , A4/4 , A4/4 , A4/2 A4/2 A4/2"
+VB="D5/3:VAY A5/1 , G5/1:BE F#5/1 G5/1:Yİ F5/1 , E5/1:ME D5/1 C5/.5 B4/.5 C5/1 , D5/1:DA En5/1 C5/2 C5/1:LIM B4/1"
+YA="B4/2:YÂ , A4/4 , A4/2:RA , A4/4:MAN , C5/2 B4/2 A4/2"
+YB="B4/2:YÂ , A4/4 , A4/2:RA , A4/4:MAN , A4/2 A4/2 A4/2"
+def D12(a,b,c,d,son): return "A4/3:%s G4/1 , F#4/2 G4/2:%s , A4/4:%s , %s"%(a,b,c,son%d)
+INIS=" , G5/1:%s F#5/1 G5/1 A5/1 , F5/2%s E5/2 D5/2"
+NAK=[{"pre":"|:","n":L(K1,"KA;GER","ÇA;DAN","LIM;DA","ZÜL;BEN")},{"n":L(K2,"FÜ;LER","Sİ;Sİ","YA;YA")},{"n":L(K3,"HIM;HIM")},
+     {"n":L(K4,"YÂ;YÂ","RA;RA","MA;MA","NA;NA")},{"post":":|","n":L(K5,"MAN;MAN")}]
+p12={"no":12,"baslik":"Merdivenden İnerken","yore":"Bursa / Söğüt","kimden":"","derleyen":"Osman Özdenkçi","derlemeTarihi":"1955","notayaAlan":"Osman Özdenkçi","inceleme":"7.6.1970","usul":"9/8",
+"meter":"9/8","vurus":2,"tempo":160,"karar":"A4","donanim":["B{-2}","Eb"],"metronom":{"9/8":[4,4,4,6]},
+"lines":[[i,i+1] for i in range(0,56,2)]+[[56]],
+"sira":list(range(5))*2+list(range(5,26))+list(range(26,31))*2+list(range(5))*2+list(range(31,39))+list(range(39,44))*2+list(range(44,52))+list(range(52,57))*2,
+"sozluk":[{"k":"Not","a":"İkinci kıtaya geçerken baştaki saz bölümü yeniden çalınır."}],
+"measures":[
+ {"pre":"|:","n":L(K1)},{"n":L(K2)},{"n":L(K3)},{"n":L(K4)},{"post":":|","n":L(K5)},
+ {"n":"z/2 C5/4:MER , C5/1:Dİ B4/1 , B4/3:VEN A4/1 , A4/2:DEN z/4"},
+ {"n":"G5/2:İ , G5/4~:NER , G5/2"+INIS%("KEN","")},{"n":VB},{"n":YA},
+ {"n":D12("MER","Dİ","VEN","DEN","A4/4:%s z/2")},
+ {"n":"G5/2:İ , G5/4~:NER , G5/2"+INIS%("KEN","")},{"n":VB},{"n":YB},
+ {"n":L(K1,"A","YA","ĞI","MA")},{"n":L(K2,"DOL","DU","Dİ")},{"n":L(K3,"KEN")},
+ {"n":L(K4,"YÂ","RA","MA","NA")},{"n":L(K5,"MAN")},
+ {"n":"z/2 C5/4:AY , C5/1:RI B4/1 , B4/3:LIK A4/1 , A4/2:TIR z/4"},
+ {"n":"G5/2:BE , G5/4~:LİM , G5/2"+INIS%("BÜ",":KEN")},{"n":VB},{"n":YA},
+ {"n":D12("AY","RI","LIK","TIR","A4/4:%s z/2")},
+ {"n":"G5/2:BE , G5/4~:LİM , G5/2"+INIS%("BÜ",":KEN")},{"n":VB},{"n":YB}]+NAK+[
+ {"n":"z/2 C5/4:MER , C5/1:Dİ B4/1 , B4/2:VEN A4/2 , A4/6:YÜK"},
+ {"n":"G5/4:SEK , G5/4:ÇI"+INIS%("KIL",":MAZ")},{"n":VB},{"n":YA},
+ {"n":D12("MER","Dİ","VEN","YÜK","A4/6:%s")},
+ {"n":"G5/4:SEK , G5/4:ÇI"+INIS%("KIL",":MAZ")},{"n":VB},{"n":YB},
+ {"pre":"|:","n":L(K1,"AL","ÇAK","TAN","YE")},{"n":L(K2,"RE","BA","KIL")},{"n":L(K3,"MAZ")},
+ {"n":L(K4,"YÂ","RA","MA","NA")},{"post":":|","n":L(K5,"MAN")},
+ {"n":"z/2 C5/4:GÜC , C5/1:ÇÜ B4/1 , B4/2:CÜK A4/2 , A4/2:SÜN z/4"},
+ {"n":"G5/2:KAH , G5/4:RIN , G5/2:ÇE"+INIS%("KİL",":MEZ")},{"n":VB},{"n":YA},
+ {"n":D12("GÜC","ÇÜ","CÜK","SÜN","A4/4:%s z/2")},
+ {"n":"G5/2:KAH , G5/4:RIN , G5/2:ÇE"+INIS%("KİL",":MEZ")},{"n":VB},{"n":YB}]+[dict(m) for m in NAK]}
+YENI=[p10,p11,p12,p13,p14,p15]
 
 
 
