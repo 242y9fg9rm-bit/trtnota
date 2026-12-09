@@ -5,6 +5,7 @@ Site: https://242y9fg9rm-bit.github.io/trtnota/  ·  Depo: 242y9fg9rm-bit/trtnot
 ## Yapı
 - `index.html` eser listesi: arama (Türkçe harf istemez, çift harf teke iner, beş harften uzun kelimede bir harf hatasını bağışlar), makam düğmeleri, sıralama (varsayılan repertuar no, isteğe bağlı isim). `eser.html?no=N` tek eser sayfası.
 - `akort/` Saz Akort akort aleti (sazakort deposundan kopya, 10 Aralık 2026). Bundan sonra akort aleti burada geliştirilir; eski sazakort sitesi olduğu gibi duruyor.
+  Dinleme kipi: Normal (ilk hal, dokunulmadı) ve Yakın ses (gürültülü yer için): kapı son net tel sesinin tepesinin dörtte birine çıkar, tepe yavaş söner, yalnız net (clar < 0.12) ses kabul edilir, düzen seçiliyse seçili tellerden 150 centten uzak ses yok sayılır, nota değişimi için 5 kare istenir. Yapay sesle denendi (yakın La, uzak Mi); gerçek provada Mutlu deneyecek.
 - `js/motor.js` ortak motor: çizim (abcjs 6.4.4, jsDelivr), ses (üç telli bağlama modeli, 53 koma), transpoze, yalnız ses transpozesi, çalışma kipleri (nota, ritim okuma, solfej), metronom, ölçü sayma, ölçü aralığı döngüsü.
 - `eserler/N.json` her eser için veri. `eserler/index.json` katalog: `python3 tools/katalog.py` üretir.
 - `tools/eserler_yaz.py` bütün eser verilerinin kaynağı (No 4506 hariç, o elle yazılmış JSON). Yeni eser buraya eklenir, `YENI` listesine konur, sonra `python3 tools/eserler_yaz.py && python3 tools/katalog.py`. Betik her ölçünün süre toplamını denetler ve "HATA" yazar.

@@ -87,6 +87,12 @@ p.note{color:var(--dim);font-size:13px;line-height:1.5;margin:8px 0 0}
   <button data-v="0">Sakin</button><button data-v="1">Orta</button><button data-v="2">Hızlı</button>
 </div>
 
+<h2>Dinleme</h2>
+<div class="row seg" id="focus">
+  <button data-v="0">Normal</button><button data-v="1">Yakın ses</button>
+</div>
+<p class="note" id="focusNote"></p>
+
 <h2>Düzen</h2>
 <div class="row" id="presets">
   <button data-p="all">Bütün sesler</button>
@@ -129,22 +135,23 @@ function detectPitch(buf, sr, fMin, fMax) {
   }
   var run = 0; d[0] = 1;
   for (t = 1; t <= tauMax; t++) { run += d[t]; d[t] = run > 0 ? d[t] * t / run : 1; }
-  var tau = -1;
+  var tau = -1, clar = 1;
   for (t = tauMin; t < tauMax; t++) {
     if (d[t] < 0.15) { while (t + 1 < tauMax && d[t + 1] < d[t]) t++; tau = t; break; }
   }
   if (tau < 0) {
     var m = 1, mi = -1;
     for (t = tauMin; t < tauMax; t++) if (d[t] < m) { m = d[t]; mi = t; }
-    if (mi < 0 || m > 0.45) return { freq: 0, rms: rms };
+    if (mi < 0 || m > 0.45) return { freq: 0, rms: rms, clar: 1 };
     tau = mi;
   }
+  clar = d[tau]; // 0 = tek ve temiz bir ses, 1 = gürültü ya da karışık sesler
   var bt = tau;
   if (tau > 1 && tau < tauMax) {
     var a = d[tau - 1], b = d[tau], c = d[tau + 1], den = a - 2 * b + c;
     if (den > 0) bt = tau + 0.5 * (a - c) / den;
   }
-  return { freq: sr / bt, rms: rms };
+  return { freq: sr / bt, rms: rms, clar: clar };
 }
 // halve the sample rate so the same work covers a window twice as long, which helps low strings
 function halve(src, dst) {
@@ -182,6 +189,9 @@ NAMES.forEach(function (nm, i) {
 function paint() {
   [].forEach.call(chips.children, function (b, i) { b.setAttribute('aria-pressed', !!st.on[i]); });
   [].forEach.call($('speed').children, function (b, i) { b.setAttribute('aria-pressed', i === st.speed); });
+  [].forEach.call($('focus').children, function (b, i) { b.setAttribute('aria-pressed', i === (st.focus ? 1 : 0)); });
+  $('focusNote').textContent = st.focus ? 'Prova ve gürültülü yer için. Yalnız en yakın ve en güçlü sesi dinler, uzaktaki sazları ve konuşmayı saymaz. Telefonu sazın göğsüne yaklaştır, teli net çal. Düzen seçiliyse başka sesleri hiç göstermez.' : 'Sessiz yerde en hassas hali budur.';
+  if (running) $('status').textContent = st.focus ? 'Dinliyor · yakın ses' : 'Dinliyor';
   var key = st.on.map(function (v, i) { return v ? i : -1; }).filter(function (v) { return v >= 0; });
   [].forEach.call($('presets').children, function (b) {
     var p = b.dataset.p, match = p === 'all' ? key.length === 12 : p.split(',').map(Number).sort(function (x, y) { return x - y; }).join() === key.join();
@@ -192,6 +202,7 @@ function paint() {
 }
 chips.onclick = function (e) { var i = e.target.dataset.i; if (i == null) return; st.on[i] = st.on[i] ? 0 : 1; reset(); save(); paint(); };
 $('speed').onclick = function (e) { var v = e.target.dataset.v; if (v == null) return; st.speed = +v; save(); paint(); };
+$('focus').onclick = function (e) { var v = e.target.dataset.v; if (v == null) return; st.focus = +v; peak = 0; reset(); save(); paint(); };
 $('presets').onclick = function (e) {
   var p = e.target.dataset.p; if (!p) return;
   var set = p === 'all' ? null : p.split(',').map(Number);
@@ -205,7 +216,7 @@ stepper('kUp', function () { st.shift = Math.min(8, st.shift + 1); });
 paint();
 
 // tuner state
-var ctx, analyser, stream, big, half, timer, running = false, floor = 0;
+var ctx, analyser, stream, big, half, timer, running = false, floor = 0, peak = 0;
 var hist = [], jump = [], silent = true, silentAt = 0, skip = 0, lastHeard = 0;
 var cur = null, goal = 0, shown = 0, lastFreq = 0;
 function reset() { hist = []; jump = []; cur = null; }
@@ -252,9 +263,14 @@ function tick() {
   // the gate follows the room noise, so quiet and low strings still get through
   floor = floor ? Math.min(floor * 1.002, r.rms) : r.rms;
   var gate = Math.max(0.0005, Math.min(0.004, floor * 3));
+  // yakın ses kipi: son çalınan güçlü sesin tepesini tut; ondan belirgin zayıf olan her şey (uzaktaki saz, konuşma) kapının dışında kalır
+  var F = !!st.focus;
+  peak *= 0.992; // tepe yavaş söner: akort burgusunu çevirirken uzaktaki ses araya girmesin
+  if (r.freq && r.clar < 0.12 && r.rms > peak) peak = r.rms; // yalnız net bir tel sesi tepe sayılır, telefona vurma sayılmaz
+  if (F) gate = Math.max(0.003, floor * 4, peak * 0.25);
   var now = performance.now();
   $('level').firstChild.style.width = Math.min(100, Math.sqrt(r.rms) * 320) + '%';
-  if (r.rms < gate || !r.freq) {
+  if (r.rms < gate || !r.freq || (F && r.clar > 0.12)) {
     if (!silent) { silent = true; silentAt = now; }
     if (cur && now - lastHeard > 4000) reset();
     render(); return;
@@ -262,11 +278,13 @@ function tick() {
   if (silent) { silent = false; if (now - silentAt > 200) { hist = []; jump = []; skip = 2; } }
   if (skip > 0) { skip--; return; }
   var c = 1200 * Math.log2(r.freq / st.a4) + 6900;
+  // yakın ses kipi: düzen seçiliyse, seçili tellerden bir buçuk perdeden uzak sesleri yok say
+  if (F && !st.on.every(Boolean) && Math.abs(nearest(c).dev) > 150) return;
   if (hist.length) {
     if (Math.abs(c - median(hist)) > 80) {
       if (jump.length && Math.abs(c - median(jump)) > 80) jump = [];
       jump.push(c);
-      if (jump.length < 3) return;
+      if (jump.length < (F ? 5 : 3)) return;
       hist = jump; jump = [];
     } else { jump = []; hist.push(c); }
   } else hist.push(c);
@@ -302,8 +320,8 @@ async function start(auto) {
     ctx.createMediaStreamSource(stream).connect(hp); hp.connect(lp1); lp1.connect(lp2); lp2.connect(analyser);
     big = new Float32Array(analyser.fftSize); half = new Float32Array(analyser.fftSize / 2); floor = 0;
     timer = setInterval(tick, 50);
-    running = true; silent = true; reset();
-    $('go').textContent = 'Durdur'; $('go').classList.add('on'); $('status').textContent = 'Dinliyor';
+    running = true; silent = true; peak = 0; reset();
+    $('go').textContent = 'Durdur'; $('go').classList.add('on'); $('status').textContent = st.focus ? 'Dinliyor · yakın ses' : 'Dinliyor';
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function () {}); } catch (e) {}
     render();
   } catch (e) {
