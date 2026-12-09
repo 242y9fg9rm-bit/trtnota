@@ -475,7 +475,9 @@ YENI=[p10,p11,p12,p13,p14,p15]
 p1["metronom"]={"7/8":[6,4,4]}; p7["metronom"]={"9/8":[6,4,4,4]}; p9["metronom"]={"9/8":[6,4,4,4]}; p6["metronom"]={"20/8":[4,6,6,4,4,6,4,6]}
 # ölçü toplamı denetimi
 import re
+MAKAM=json.load(open('tools/makam.json',encoding='utf-8'))  # makamsal dizi, kaynak: Repertükül
 for p in [p1,p2,p3,p4,p5,p6,p7,p8,p9,p61,p98]+YENI:
+    if str(p['no']) in MAKAM: p['makam']=MAKAM[str(p['no'])]
     a,b=map(int,p['meter'].split('/')); want=a*16/b
     for i,m in enumerate(p['measures']):
         if 'meter' in m:

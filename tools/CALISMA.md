@@ -35,6 +35,7 @@ Nota dizgisi `n`: `Harf[#|b|n|{koma}]Oktav/süre[t][~][:söz1;söz2;...]`
 - Ses bağlama gibi ve bağlı çalınır (tek tezene, parmakla perde değişimi).
 - Yanıtlar Türkçe, kelimeler arasında tire kullanılmaz.
 - Kaynak repertukul.com olan eserlerde toplu çekme yapılmaz; dosyaları Mutlu yükler.
+- Makam bilgisi: her eser işlenirken Repertükül'deki sayfasına (adres biçimi `BASLIK-NO`, alan "Makamsal Dizi") tek tek bakılır, `tools/makam.json` içine yazılır. Sitede "Repertükül'e göre" diye gösterilir, aramaya dahildir. Bulunamayanlar: No 2, 3, 9, 4506.
 
 ## Durum (9 Aralık 2026, gece)
 Sitede 18 eser: No 1 ile 15, 61, 98, 4506. Hiçbiri henüz onaylanmadı (`onay` yok).

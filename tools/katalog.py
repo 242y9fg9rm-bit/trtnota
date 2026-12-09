@@ -2,7 +2,7 @@
 """eserler/ klasöründeki eser dosyalarından arama kataloğunu (eserler/index.json) üretir."""
 import json, pathlib
 d = pathlib.Path(__file__).resolve().parent.parent / "eserler"
-alanlar = ["no", "baslik", "yore", "kimden", "derleyen", "notayaAlan", "usul", "karar"]
+alanlar = ["no", "baslik", "yore", "kimden", "derleyen", "notayaAlan", "usul", "makam", "karar"]
 kat = []
 for f in sorted(d.glob("*.json")):
     if f.name == "index.json":
