@@ -1,0 +1,43 @@
+# TRT Nota: çalışma notları (yeni oturumlar için)
+
+Site: https://242y9fg9rm-bit.github.io/trtnota/  ·  Depo: 242y9fg9rm-bit/trtnota (GitHub Pages, main dalı, kök klasör)
+
+## Yapı
+- `index.html` eser listesi ve arama. `eser.html?no=N` tek eser sayfası.
+- `js/motor.js` ortak motor: çizim (abcjs 6.4.4, jsDelivr), ses (üç telli bağlama modeli, 53 koma), transpoze, yalnız ses transpozesi, çalışma kipleri (nota, ritim okuma, solfej), metronom, ölçü sayma, ölçü aralığı döngüsü.
+- `eserler/N.json` her eser için veri. `eserler/index.json` katalog: `python3 tools/katalog.py` üretir.
+- `tools/eserler_yaz.py` bütün eser verilerinin kaynağı (No 4506 hariç, o elle yazılmış JSON). Yeni eser buraya eklenir, `YENI` listesine konur, sonra `python3 tools/eserler_yaz.py && python3 tools/katalog.py`. Betik her ölçünün süre toplamını denetler ve "HATA" yazar.
+- HTML içindeki `?v=N` sürüm etiketi: motor, css ya da veri biçimi değişince artır (önbellek sorunu yaşandı).
+
+## Eser veri biçimi
+Alanlar: no, baslik, yore, kimden, derleyen, derlemeTarihi, notayaAlan, inceleme, usul, meter, vurus (tempo biriminin onaltılık sayısı: dörtlük 4, sekizlik 2, noktalı dörtlük 6), tempo, karar, donanim (örnek ["B{-2}"], ["F#","C#"]), lines (satır başına ölçü dizinleri), sira (isteğe bağlı çalma sırası; yoksa dönüş ve dolaplardan çıkarılır), metronom (usul bölünüşü, onaltılık: {"9/8":[6,4,4,4]}), gruplar, sozluk, onay (dinlenip onaylandıysa true; yoksa listede "kontrol bekliyor").
+
+Ölçü: {pre, post, meter, volta, n}. pre "|:" ya da "[1"; post ":|", "||", "|]".
+
+Nota dizgisi `n`: `Harf[#|b|n|{koma}]Oktav/süre[t][~][:söz1;söz2;...]`
+- Süre onaltılık birimi: 4 dörtlük, 2 sekizlik, 1 onaltılık, .5 otuzikilik, 1.5 noktalı onaltılık. `t` üçleme, `~` bağ.
+- `z/2` sus, `(E5)C5/2` çarpma, tek başına `,` kiriş ayırır (bir ölçüde virgül varsa kirişler yalnızca virgüllere göre kurulur).
+- Notalar kağıtta yazıldığı gibi girilir: donanım ve ölçü içi değiştirici (aynı oktav) kendiliğinden uygulanır. Bekar için `n`.
+- Söz: hece almayan nota bağlı çalınır ve bağ çizilir. `:_` söz yazmadan cümleyi ayırır. Yalnız 2. kıtada hece: `:;LE`.
+- Donanımda komalı si bemol varsa düz yazılan fa diyez komalıdır (si bemol 2 ile fa diyez 3, si bemol 3 ile fa diyez 2). Açık koma: `F{+3}5`.
+
+## Nota okuma yöntemi
+1. PDF'i 300 dpi gri PNG'ye çevir (`pdftoppm -r 300 -png -gray`), 100 dpi önizlemeye bak.
+2. `tools/okuma/serit_kes.py` dizek başına 1800 px şerit keser; ritmi şeritten oku.
+3. `tools/okuma/nota_basi_bul.py` nota başlarının dizek konumunu verir; perdeleri bununla doğrula (kirişli yerlerde gürültülü, tam sayıya yakın olanlar gerçek nota).
+4. Emin olunmayan yeri 2 kat büyütüp bak. Ölçü toplamı tutmuyorsa kiriş sayısını yeniden say.
+5. Küçük yazılmış kıta varyantları ("2", "3", "4" işaretli): yalnız 1. kıtanın ritmi çalınır, sözler bütün kıtalar için yazılır.
+6. Röpriz (segno): türkü bitince saz bölümüne dönülüp orada bitirilir (`sira` ile).
+7. Yerelde `python3 -m http.server` ve `tools/okuma/test_ciz.py N` ile çiz, ekran görüntüsüne bak, sonra gönder.
+
+## Mutlu'nun kararları
+- Koma perdeleri gerçek perdesiyle çalınır, rakam ekranda görünür.
+- Ses bağlama gibi ve bağlı çalınır (tek tezene, parmakla perde değişimi).
+- Yanıtlar Türkçe, kelimeler arasında tire kullanılmaz.
+- Kaynak repertukul.com olan eserlerde toplu çekme yapılmaz; dosyaları Mutlu yükler.
+
+## Durum (9 Aralık 2026)
+Sitede 16 eser: No 1 ile 10, 13, 14, 15, 61, 98, 4506. Hiçbiri henüz onaylanmadı (`onay` yok).
+Sıradaki: No 11 (El Vurup Yâremi İncitme Tabip, 3 sayfa) ve No 12 (4 sayfa) yüklendi ama işlenmedi; PDF'lerin yeniden yüklenmesi gerekir.
+Açık sorular: No 5'te "TEK KA PI DAN" ölçüsündeki do bekar mı diyez mi; No 2'de çift saplı varyantlar; No 61 ve 98 için tempo (100 verildi).
+Sırada bekleyen özellikler: dokunarak ritim vurma ve puanlama, mikrofonla solfej denetimi.
