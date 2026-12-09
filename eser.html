@@ -6,13 +6,14 @@
 <title>TRT Nota</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=12">
+<link rel="stylesheet" href="css/site.css?v=13">
 </head>
 <body>
 <main>
 
 <header class="head">
   <a class="back" href="./">Tüm eserler</a>
+  <a class="back toolright" href="akort/">Akort aleti</a>
   <p class="eyebrow" id="eyebrow" style="margin-top:14px">TRT Müzik Dairesi Yayınları</p>
   <h1 id="baslik">Yükleniyor</h1>
   <ul class="meta" id="meta"></ul>
@@ -87,7 +88,7 @@
   const fail = t => { const e=document.getElementById('err'); e.textContent=t; e.hidden=false; document.getElementById('baslik').textContent='Eser bulunamadı'; };
   if(!/^\d+$/.test(no||'')) return fail('Adreste eser numarası yok. Listeye dönüp bir eser seç.');
   let e;
-  try{ const r=await fetch('eserler/'+no+'.json?v=12'); if(!r.ok) throw 0; e=await r.json(); }
+  try{ const r=await fetch('eserler/'+no+'.json?v=13'); if(!r.ok) throw 0; e=await r.json(); }
   catch(x){ return fail('Bu numarayla bir eser yok: '+no); }
   document.title = e.baslik+' · TRT Nota';
   document.getElementById('baslik').textContent = e.baslik;
@@ -98,7 +99,7 @@
   (e.sozluk||[]).forEach(g=>{ const p=document.createElement('p'), b=document.createElement('b'); p.className='gloss'; b.textContent=g.k+': '; p.append(b, g.a); document.getElementById('sozluk').append(p); });
   if(!e.onay){ const p=document.createElement('p'); p.className='hint'; p.textContent='Bu nota taranmış sayfadan okundu ve henüz dinlenip onaylanmadı. Hata görürsen bildir.'; document.getElementById('sozluk').append(p); }
   window.SCORE = e;
-  const s = document.createElement('script'); s.src='js/motor.js?v=12'; document.body.append(s);
+  const s = document.createElement('script'); s.src='js/motor.js?v=13'; document.body.append(s);
 })();
 </script>
 </body>

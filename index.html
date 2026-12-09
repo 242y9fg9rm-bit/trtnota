@@ -6,7 +6,7 @@
 <title>TRT Nota</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=12">
+<link rel="stylesheet" href="css/site.css?v=13">
 </head>
 <body>
 <main>
@@ -15,24 +15,45 @@
   <p class="eyebrow">TRT Türk Halk Müziği Repertuarı</p>
   <h1>TRT Nota</h1>
   <p class="hint">Notayı ekranda gör, dinle, transpoze et, tempoyu değiştir.</p>
+  <p class="tools"><a class="toollink" href="akort/">Akort aleti</a></p>
 </header>
 
 <label class="search" for="q">
   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-  <input id="q" type="search" placeholder="Eser adı, yöre, repertuar no, kaynak kişi" autocomplete="off">
+  <input id="q" type="search" placeholder="Eser adı, yöre, makam, repertuar no, kaynak kişi" autocomplete="off">
 </label>
+<div class="filters">
+  <div class="chips" id="makamlar" role="group" aria-label="Makama göre süz"></div>
+  <label class="sort">Sıralama
+    <select id="sira"><option value="no">Repertuar no</option><option value="ad">İsme göre</option></select>
+  </label>
+</div>
 <p class="count" id="count" aria-live="polite"></p>
 <ul class="list" id="list"></ul>
 
 </main>
 <script>
-/* Türkçe harfleri sadeleştir: "ığdır" ile "igdir" aynı sonucu bulsun */
-const norm = s => String(s||'').toLocaleLowerCase('tr').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ş/g,'s').replace(/ü/g,'u').replace(/â/g,'a').replace(/î/g,'i').replace(/û/g,'u').replace(/[^a-z0-9]+/g,' ').trim();
-let ESERLER = [];
-const list = document.getElementById('list'), count = document.getElementById('count'), q = document.getElementById('q');
+/* Arama Türkçe harf istemez: "igdir" ile "Iğdır", "usak" ile "Uşşak" aynı sonucu bulur (çift harf teke iner). */
+const norm = s => String(s||'').toLocaleLowerCase('tr').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/[ıîİ]/g,'i').replace(/ö/g,'o').replace(/ş/g,'s').replace(/[üû]/g,'u').replace(/â/g,'a').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/([a-z])\1+/g,'$1').trim();
+/* Bir harf yanlış, eksik ya da fazla yazılmışsa da bulsun ("karciger" ile "Karciğar") */
+function yakin(a,b){
+  if(Math.abs(a.length-b.length)>1) return false;
+  let i=0,j=0,hata=0;
+  while(i<a.length&&j<b.length){
+    if(a[i]===b[j]){ i++; j++; continue; }
+    if(++hata>1) return false;
+    if(a.length>b.length) i++; else if(a.length<b.length) j++; else { i++; j++; }
+  }
+  return hata+(a.length-i)+(b.length-j)<=1;
+}
+const uyar = (e,w) => e._k.includes(w) || (w.length>=5 && e._t.some(t => yakin(w,t) || (t.length>w.length && yakin(w,t.slice(0,w.length)))));
+const makamAdi = e => (e.makam||'').split(' (')[0];
+let ESERLER = [], MAKAM = '';
+const list = document.getElementById('list'), count = document.getElementById('count'), q = document.getElementById('q'), sira = document.getElementById('sira'), chips = document.getElementById('makamlar');
 function draw(){
   const words = norm(q.value).split(' ').filter(Boolean);
-  const hit = ESERLER.filter(e => words.every(w => e._k.includes(w)));
+  const hit = ESERLER.filter(e => (!MAKAM || makamAdi(e)===MAKAM) && words.every(w => uyar(e,w)));
+  if(sira.value==='ad') hit.sort((a,b)=>a.baslik.localeCompare(b.baslik,'tr')); else hit.sort((a,b)=>a.no-b.no);
   list.textContent = '';
   hit.forEach(e=>{
     const li=document.createElement('li'), a=document.createElement('a');
@@ -44,13 +65,24 @@ function draw(){
     a.append(no,t,m); li.append(a); list.append(li);
   });
   if(!hit.length){ const p=document.createElement('p'); p.className='empty'; p.textContent = ESERLER.length ? 'Bu aramaya uyan eser yok. Daha kısa bir kelime dene.' : 'Henüz eser yok.'; list.append(p); }
-  count.textContent = words.length ? hit.length+' sonuç, toplam '+ESERLER.length+' eser' : ESERLER.length+' eser';
+  count.textContent = (words.length||MAKAM) ? hit.length+' sonuç, toplam '+ESERLER.length+' eser' : ESERLER.length+' eser';
 }
-fetch('eserler/index.json?v=12').then(r=>r.json()).then(d=>{
-  ESERLER = d.map(e=>Object.assign(e,{_k:norm([e.no,e.baslik,e.yore,e.kimden,e.derleyen,e.notayaAlan,e.usul,e.makam].join(' '))}));
-  draw();
+function makamDugmeleri(){
+  const adlar=[...new Set(ESERLER.map(makamAdi).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));
+  chips.textContent='';
+  [''].concat(adlar).forEach(ad=>{
+    const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=ad||'Bütün makamlar';
+    b.setAttribute('aria-pressed', String(MAKAM===ad));
+    b.addEventListener('click',()=>{ MAKAM=ad; chips.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed', String(x===b))); draw(); });
+    chips.append(b);
+  });
+}
+fetch('eserler/index.json?v=13').then(r=>r.json()).then(d=>{
+  ESERLER = d.map(e=>{ const k=norm([e.no,e.baslik,e.yore,e.kimden,e.derleyen,e.notayaAlan,e.usul,e.makam].join(' ')); return Object.assign(e,{_k:k,_t:k.split(' ')}); });
+  makamDugmeleri(); draw();
 }).catch(()=>{ count.textContent='Eser listesi yüklenemedi. Sayfayı yenile.'; });
 q.addEventListener('input', draw);
+sira.addEventListener('change', draw);
 </script>
 </body>
 </html>

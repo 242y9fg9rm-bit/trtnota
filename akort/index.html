@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saz Akort</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#15120f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Saz Akort">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{--bg:#15120f;--panel:#1f1b17;--line:#3a332c;--text:#f3ece2;--dim:#a39686;--accent:#e9a23b;--ok:#62d394}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:460px;margin:0 auto;padding:16px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+h1{font-size:18px;margin:0;font-weight:650;letter-spacing:.02em}
+#status{font-size:13px;color:var(--dim)}
+.gauge{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:12px 12px 18px;text-align:center}
+svg{width:100%;height:auto;display:block}
+.tick{stroke:var(--line);stroke-width:2}
+.tick.big{stroke:var(--dim);stroke-width:2.5}
+.zone{fill:none;stroke:var(--ok);stroke-width:6;stroke-linecap:round;opacity:.55}
+#needle{stroke:var(--accent);stroke-width:4;stroke-linecap:round;transition:stroke .2s}
+.ok #needle{stroke:var(--ok)}
+.idle #needle{opacity:.35}
+.lbl{fill:var(--dim);font-size:11px}
+#note{font-size:76px;font-weight:700;line-height:1;margin-top:2px;min-height:76px}
+#note small{font-size:24px;color:var(--dim);font-weight:500;margin-left:4px}
+.ok #note{color:var(--ok)}
+.idle #note{opacity:.5}
+#hint{font-size:20px;font-weight:600;min-height:28px;margin-top:8px}
+.ok #hint{color:var(--ok)}
+.nums{display:flex;justify-content:center;gap:22px;margin-top:8px;color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums}
+.nums b{color:var(--text);font-weight:600}
+#level{height:4px;background:var(--line);border-radius:2px;margin-top:14px;overflow:hidden}
+#level i{display:block;height:100%;width:0;background:var(--accent)}
+button{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#1a1206;font-weight:650}
+#go{width:100%;margin:14px 0 6px;padding:15px;font-size:17px;font-weight:650;background:var(--accent);border-color:var(--accent);color:#1a1206}
+#go.on{background:var(--panel);color:var(--text);border-color:var(--line)}
+#err{color:#ffb4a1;font-size:14px;margin:6px 0;min-height:0}
+h2{font-size:13px;color:var(--dim);font-weight:600;margin:20px 0 8px;text-transform:uppercase;letter-spacing:.06em}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row.seg button{flex:1}
+.chips{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+.chips button{padding:10px 0;font-size:14px}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:46px;font-size:20px;padding:6px 0}
+.step output{min-width:110px;text-align:center;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+p.note{color:var(--dim);font-size:13px;line-height:1.5;margin:8px 0 0}
+</style>
+</head>
+<body>
+<main>
+<p style="margin:0 0 10px;font-size:14px"><a href="../" style="color:var(--accent);text-decoration:none">‹ TRT Nota</a></p>
+<header><h1>Saz Akort</h1><span id="status">Mikrofon kapalı</span></header>
+
+<section class="gauge idle" id="gauge">
+  <svg viewBox="0 0 320 178" aria-hidden="true">
+    <g id="ticks"></g>
+    <path class="zone" id="zone"/>
+    <text class="lbl" x="28" y="112" text-anchor="middle">pes</text>
+    <text class="lbl" x="292" y="112" text-anchor="middle">tiz</text>
+    <line id="needle" x1="160" y1="170" x2="160" y2="40"/>
+    <circle cx="160" cy="170" r="6" fill="var(--dim)"/>
+  </svg>
+  <div id="note">·</div>
+  <div id="hint" aria-live="polite">Bir tel çal</div>
+  <div class="nums">
+    <span><b id="cent">0</b> cent</span>
+    <span><b id="koma">0,0</b> koma</span>
+    <span><b id="hz">0,0</b> Hz</span>
+  </div>
+  <div id="level"><i></i></div>
+</section>
+
+<button id="go">Mikrofonu aç</button>
+<div id="err"></div>
+
+<h2>İbre</h2>
+<div class="row seg" id="speed">
+  <button data-v="0">Sakin</button><button data-v="1">Orta</button><button data-v="2">Hızlı</button>
+</div>
+
+<h2>Düzen</h2>
+<div class="row" id="presets">
+  <button data-p="all">Bütün sesler</button>
+  <button data-p="9,2,7">Bozuk düzen · La Re Sol</button>
+  <button data-p="9,2,4">Bağlama düzeni · La Re Mi</button>
+</div>
+<div class="chips" id="chips"></div>
+<p class="note">Açık olan seslere göre akort eder. Ud ve lavta için kendi tellerinin seslerini seç, seçimin bu cihazda saklanır.</p>
+
+<div class="two">
+  <div>
+    <h2>La referansı</h2>
+    <div class="step"><button id="aDn">−</button><output id="aOut">440 Hz</output><button id="aUp">+</button></div>
+  </div>
+  <div>
+    <h2>Hedefi kaydır</h2>
+    <div class="step"><button id="kDn">−</button><output id="kOut">0 koma</output><button id="kUp">+</button></div>
+  </div>
+</div>
+<p class="note">Hedefi kaydır, seçili sesleri koma koma aşağı ya da yukarı taşır. Örnek: si bemol 2 için Si açıkken eksi 2 koma.</p>
+</main>
+
+<script>
+//<yin>
+var _yinBuf = null;
+function detectPitch(buf, sr, fMin, fMax) {
+  var n = buf.length;
+  var tauMax = Math.min(Math.floor(sr / fMin), n >> 1);
+  var tauMin = Math.max(2, Math.floor(sr / fMax));
+  var W = n - tauMax, i, j, t;
+  var rms = 0;
+  for (i = 0; i < n; i++) rms += buf[i] * buf[i];
+  rms = Math.sqrt(rms / n);
+  if (!_yinBuf || _yinBuf.length < tauMax + 2) _yinBuf = new Float32Array(tauMax + 2);
+  var d = _yinBuf;
+  for (t = 1; t <= tauMax; t++) {
+    var s = 0;
+    for (j = 0; j < W; j++) { var x = buf[j] - buf[j + t]; s += x * x; }
+    d[t] = s;
+  }
+  var run = 0; d[0] = 1;
+  for (t = 1; t <= tauMax; t++) { run += d[t]; d[t] = run > 0 ? d[t] * t / run : 1; }
+  var tau = -1;
+  for (t = tauMin; t < tauMax; t++) {
+    if (d[t] < 0.15) { while (t + 1 < tauMax && d[t + 1] < d[t]) t++; tau = t; break; }
+  }
+  if (tau < 0) {
+    var m = 1, mi = -1;
+    for (t = tauMin; t < tauMax; t++) if (d[t] < m) { m = d[t]; mi = t; }
+    if (mi < 0 || m > 0.45) return { freq: 0, rms: rms };
+    tau = mi;
+  }
+  var bt = tau;
+  if (tau > 1 && tau < tauMax) {
+    var a = d[tau - 1], b = d[tau], c = d[tau + 1], den = a - 2 * b + c;
+    if (den > 0) bt = tau + 0.5 * (a - c) / den;
+  }
+  return { freq: sr / bt, rms: rms };
+}
+// halve the sample rate so the same work covers a window twice as long, which helps low strings
+function halve(src, dst) {
+  for (var i = 0, j = 0; j < dst.length; i += 2, j++) dst[j] = 0.5 * (src[i] + src[i + 1]);
+  return dst;
+}
+//</yin>
+
+var NAMES = ['Do','Do♯','Re','Mi♭','Mi','Fa','Fa♯','Sol','Sol♯','La','Si♭','Si'];
+var KOMA = 1200 / 53, OKZONE = 4;
+var SPEEDS = [{win: 15, k: 0.06}, {win: 9, k: 0.12}, {win: 5, k: 0.25}];
+var st = { speed: 0, on: [1,1,1,1,1,1,1,1,1,1,1,1], a4: 440, shift: 0 };
+try { var saved = JSON.parse(localStorage.getItem('sazakort') || 'null'); if (saved && saved.on && saved.on.length === 12) st = saved; } catch (e) {}
+function save() { try { localStorage.setItem('sazakort', JSON.stringify(st)); } catch (e) {} }
+var $ = function (id) { return document.getElementById(id); };
+var tr = function (x, dgt) { return x.toFixed(dgt).replace('.', ',').replace('-', '−'); };
+
+// gauge drawing: 50 cents = 60 degrees
+(function () {
+  var g = '', c, a, r1, r2;
+  for (c = -50; c <= 50; c += 5) {
+    a = (c / 50 * 60 - 90) * Math.PI / 180; r2 = 140; r1 = c % 10 === 0 ? 124 : 132;
+    g += '<line class="tick' + (c % 50 === 0 ? ' big' : '') + '" x1="' + (160 + r1 * Math.cos(a)) + '" y1="' + (170 + r1 * Math.sin(a)) + '" x2="' + (160 + r2 * Math.cos(a)) + '" y2="' + (170 + r2 * Math.sin(a)) + '"/>';
+  }
+  $('ticks').innerHTML = g;
+  var z = OKZONE / 50 * 60 * Math.PI / 180, R = 148;
+  $('zone').setAttribute('d', 'M' + (160 - R * Math.sin(z)) + ' ' + (170 - R * Math.cos(z)) + ' A' + R + ' ' + R + ' 0 0 1 ' + (160 + R * Math.sin(z)) + ' ' + (170 - R * Math.cos(z)));
+})();
+
+// controls
+var chips = $('chips');
+NAMES.forEach(function (nm, i) {
+  var b = document.createElement('button'); b.textContent = nm; b.dataset.i = i; chips.appendChild(b);
+});
+function paint() {
+  [].forEach.call(chips.children, function (b, i) { b.setAttribute('aria-pressed', !!st.on[i]); });
+  [].forEach.call($('speed').children, function (b, i) { b.setAttribute('aria-pressed', i === st.speed); });
+  var key = st.on.map(function (v, i) { return v ? i : -1; }).filter(function (v) { return v >= 0; });
+  [].forEach.call($('presets').children, function (b) {
+    var p = b.dataset.p, match = p === 'all' ? key.length === 12 : p.split(',').map(Number).sort(function (x, y) { return x - y; }).join() === key.join();
+    b.setAttribute('aria-pressed', match);
+  });
+  $('aOut').textContent = st.a4 + ' Hz';
+  $('kOut').textContent = (st.shift > 0 ? '+' : st.shift < 0 ? '−' : '') + Math.abs(st.shift) + ' koma';
+}
+chips.onclick = function (e) { var i = e.target.dataset.i; if (i == null) return; st.on[i] = st.on[i] ? 0 : 1; reset(); save(); paint(); };
+$('speed').onclick = function (e) { var v = e.target.dataset.v; if (v == null) return; st.speed = +v; save(); paint(); };
+$('presets').onclick = function (e) {
+  var p = e.target.dataset.p; if (!p) return;
+  var set = p === 'all' ? null : p.split(',').map(Number);
+  st.on = st.on.map(function (_, i) { return !set || set.indexOf(i) >= 0 ? 1 : 0; }); reset(); save(); paint();
+};
+function stepper(id, fn) { $(id).onclick = function () { fn(); reset(); save(); paint(); }; }
+stepper('aDn', function () { st.a4 = Math.max(415, st.a4 - 1); });
+stepper('aUp', function () { st.a4 = Math.min(466, st.a4 + 1); });
+stepper('kDn', function () { st.shift = Math.max(-8, st.shift - 1); });
+stepper('kUp', function () { st.shift = Math.min(8, st.shift + 1); });
+paint();
+
+// tuner state
+var ctx, analyser, stream, big, half, timer, running = false, floor = 0;
+var hist = [], jump = [], silent = true, silentAt = 0, skip = 0, lastHeard = 0;
+var cur = null, goal = 0, shown = 0, lastFreq = 0;
+function reset() { hist = []; jump = []; cur = null; }
+function median(a) { var s = a.slice().sort(function (x, y) { return x - y; }); var m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+
+// nearest enabled target for a pitch c, in cents where La4 = 6900
+function nearest(c) {
+  var off = st.shift * KOMA, any = st.on.some(Boolean), best = null, pc, d;
+  for (pc = 0; pc < 12; pc++) {
+    if (any && !st.on[pc]) continue;
+    d = ((c - off - pc * 100) % 1200 + 1800) % 1200 - 600;
+    if (!best || Math.abs(d) < Math.abs(best.dev)) best = { pc: pc, dev: d, midi: Math.round((c - off - d) / 100) };
+  }
+  return best;
+}
+function update(c) {
+  var n = nearest(c);
+  if (cur && n.midi !== cur.midi) {
+    var dc = c - st.shift * KOMA - cur.midi * 100;
+    if (Math.abs(dc) - Math.abs(n.dev) < 20) n = { pc: cur.pc, midi: cur.midi, dev: dc };
+  }
+  var changed = !cur || cur.midi !== n.midi;
+  cur = n; goal = n.dev;
+  if (changed) shown = goal;
+}
+function render() {
+  var g = $('gauge');
+  if (!cur) {
+    g.className = 'gauge idle'; $('note').textContent = '·'; $('hint').textContent = running ? 'Bir tel çal' : 'Mikrofonu aç';
+    return;
+  }
+  var ok = Math.abs(shown) <= OKZONE;
+  g.className = 'gauge' + (ok ? ' ok' : '') + (silent ? ' idle' : '');
+  $('note').innerHTML = NAMES[cur.pc] + '<small>' + (Math.floor(cur.midi / 12) - 1) + '</small>';
+  $('hint').textContent = ok ? 'Tamam' : shown < 0 ? 'Pes, teli ger' : 'Tiz, teli gevşet';
+  $('cent').textContent = tr(Math.round(shown) + 0, 0);
+  $('koma').textContent = tr(shown / KOMA, 1);
+  $('hz').textContent = tr(lastFreq, 1);
+}
+function tick() {
+  analyser.getFloatTimeDomainData(big);
+  var r = detectPitch(halve(big, half), ctx.sampleRate / 2, 50, 1500);
+  if (r.freq > 450) { var hi = detectPitch(big.subarray(big.length - 4096), ctx.sampleRate, 300, 1500); if (hi.freq) r.freq = hi.freq; }
+  // the gate follows the room noise, so quiet and low strings still get through
+  floor = floor ? Math.min(floor * 1.002, r.rms) : r.rms;
+  var gate = Math.max(0.0005, Math.min(0.004, floor * 3));
+  var now = performance.now();
+  $('level').firstChild.style.width = Math.min(100, Math.sqrt(r.rms) * 320) + '%';
+  if (r.rms < gate || !r.freq) {
+    if (!silent) { silent = true; silentAt = now; }
+    if (cur && now - lastHeard > 4000) reset();
+    render(); return;
+  }
+  if (silent) { silent = false; if (now - silentAt > 200) { hist = []; jump = []; skip = 2; } }
+  if (skip > 0) { skip--; return; }
+  var c = 1200 * Math.log2(r.freq / st.a4) + 6900;
+  if (hist.length) {
+    if (Math.abs(c - median(hist)) > 80) {
+      if (jump.length && Math.abs(c - median(jump)) > 80) jump = [];
+      jump.push(c);
+      if (jump.length < 3) return;
+      hist = jump; jump = [];
+    } else { jump = []; hist.push(c); }
+  } else hist.push(c);
+  var win = SPEEDS[st.speed].win;
+  while (hist.length > win) hist.shift();
+  lastHeard = now; lastFreq = r.freq;
+  update(median(hist));
+  render();
+}
+function frame() {
+  shown += (goal - shown) * SPEEDS[st.speed].k;
+  var ang = cur ? Math.max(-64, Math.min(64, shown / 50 * 60)) : 0;
+  $('needle').setAttribute('transform', 'rotate(' + ang.toFixed(2) + ' 160 170)');
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+async function start(auto) {
+  $('err').textContent = '';
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    if (!auto) $('err').textContent = 'Bu sayfa burada mikrofonu açamıyor. Sayfayı bir https adresinden ya da bilgisayarda Chrome ile aç.';
+    return;
+  }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    ctx.resume();
+    analyser = ctx.createAnalyser(); analyser.fftSize = 8192; analyser.smoothingTimeConstant = 0;
+    // keep only the band where string fundamentals and their first partials live
+    var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 45; hp.Q.value = 0.7;
+    var lp1 = ctx.createBiquadFilter(); lp1.type = 'lowpass'; lp1.frequency.value = 1800; lp1.Q.value = 0.54;
+    var lp2 = ctx.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 1800; lp2.Q.value = 1.31;
+    ctx.createMediaStreamSource(stream).connect(hp); hp.connect(lp1); lp1.connect(lp2); lp2.connect(analyser);
+    big = new Float32Array(analyser.fftSize); half = new Float32Array(analyser.fftSize / 2); floor = 0;
+    timer = setInterval(tick, 50);
+    running = true; silent = true; reset();
+    $('go').textContent = 'Durdur'; $('go').classList.add('on'); $('status').textContent = 'Dinliyor';
+    try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function () {}); } catch (e) {}
+    render();
+  } catch (e) {
+    if (!auto) $('err').textContent = 'Mikrofon açılamadı. Tarayıcıda mikrofon iznini kontrol et.';
+  }
+}
+function stop() {
+  clearInterval(timer); running = false;
+  if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+  if (ctx) ctx.close();
+  reset(); $('level').firstChild.style.width = 0;
+  $('go').textContent = 'Mikrofonu aç'; $('go').classList.remove('on'); $('status').textContent = 'Mikrofon kapalı';
+  render();
+}
+$('go').onclick = function () { running ? stop() : start(); };
+document.addEventListener('pointerdown', function () { if (ctx && ctx.state === 'suspended') ctx.resume(); });
+// never keep listening in the background: release the microphone when the page is hidden or closed
+var resume = false;
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden) { if (running) { resume = true; stop(); } }
+  else if (resume) { resume = false; start(true); }
+});
+window.addEventListener('pagehide', function () { if (running) { resume = true; stop(); } });
+start(true);
+try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}
+</script>
+</body>
+</html>

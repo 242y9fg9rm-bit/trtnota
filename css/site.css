@@ -75,3 +75,15 @@ input[type=range]{accent-color:var(--accent);width:150px;max-width:40vw}
 .muted{color:var(--muted)}
 .karar.ses{min-width:190px}
 .tag{display:inline-block;font-size:11px;font-weight:500;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+/* --- süzgeçler, sıralama, araç bağlantısı --- */
+.tools{margin:10px 0 0}
+.toollink{display:inline-block;font-size:14px;font-weight:500;color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+.toollink:hover{border-color:var(--accent)}
+.toolright{float:right}
+.filters{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:14px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:500}
+.sort{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.sort select{font:inherit;font-size:14px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:5px 10px}
