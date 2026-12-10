@@ -468,7 +468,82 @@ p12={"no":12,"baslik":"Merdivenden İnerken","yore":"Bursa / Söğüt","kimden":
  {"n":"G5/2:KAH , G5/4:RIN , G5/2:ÇE"+INIS%("KİL",":MEZ")},{"n":VB},{"n":YA},
  {"n":D12("GÜC","ÇÜ","CÜK","SÜN","A4/4:%s z/2")},
  {"n":"G5/2:KAH , G5/4:RIN , G5/2:ÇE"+INIS%("KİL",":MEZ")},{"n":VB},{"n":YB}]+[dict(m) for m in NAK]}
-YENI=[p10,p11,p12,p13,p14,p15]
+# ---- No 106 Fidayda (Hüdayda): türkü, ardından oyun kısmı. "%" ile yazılmış ölçüler açık yazıldı.
+F_A1="G4/3 A4/1 B{-2}4/1 C5/1 D5/2 C5/4 Bb4/1 A4/1 G4/2"
+F_A2="A4/3 B{-2}4/1 C5/2 D5/2 C5/4 Bb4/1 A4/1 G4/1 A4/1"
+F_A3="F4/4 E4/1.5 D4/.5 E4/2 F4/4 E4/1.5 D4/.5 E4/1.5 D4/.5"
+F_A4="D4/6 D4/2 z/2 D4/2 z/2 D4/2"
+F_A6="A4/2 A4/1 B{-2}4/1 C5/2 D5/2 C5/1 E5/1 D5/1 C5/1 Bb4/1 A4/1 G4/1 A4/1"
+F_B1="z/2 G4/1 F4/1 G4/1 F4/1 G4/2 z/2 F4/2 z/2 E4/2"
+F_B3="z/2 F4/2 z/2 E4/2 z/2 D4/2 z/2 D4/2"
+F_B4="z/2 E4/2 z/2 F4/2 z/2 E4/2 z/2 E4/2"
+F_G="G4/3 A4/1 B4/1 C5/1 D5/2 D5/4 D5/2 D5/2"
+F_S1="z/2 A4/2 z/2 A4/2 z/2 A4/2 z/2 A4/2"
+F_S3="z/2 A4/2 z/2 A4/2 A4/2 B4/1 C5/1 A4/2 G4/2"
+F_S4="G4/1 F4/1 G4/2 A4/2 G4/2 A4/2 B4/1 C5/1 A4/2 G4/2"
+F_S7="G4/1 F4/1 G4/2 A4/2 G4/2 G4/1 F4/1 G4/2 F4/2 E4/2"
+F_S9="F4/4 E4/1 D4/1 E4/2 D4/6 D4/2"
+F_H="z/2 F5/1 F5/1 z/2 E5/1 E5/1 z/2 D5/1 D5/1 z/2 D5/1 D5/1"
+F_IN="E4/.5 F4/.5 E4/.5 F4/.5 E4/1 "
+def _bolum(): return [{"pre":"|:","n":F_B1},{"n":F_B1},{"n":F_B3},{"n":F_B4},{"n":F_B3},{"n":F_B4},{"post":":|","n":F_B3}]
+_r=lambda a,b: list(range(a-1,b))   # 1'den sayan ölçü numaraları
+p106={"no":106,"baslik":"Fidayda (Hüdayda)","yore":"Ankara","kimden":"Sadık Ergun, Bayram Aracı","derleyen":"Nida Tüfekçi","derlemeTarihi":"1964","notayaAlan":"Nida Tüfekçi","inceleme":"28.1.1973","usul":"4/4",
+"meter":"4/4","vurus":4,"tempo":100,"karar":"D4","donanim":["Bb","E{-4}"],
+"lines":[[i-1 for i in l] for l in [[1,2],[3,4,5],[6,7,8],[9,10,11,12],[13,14,15],[16,17,18],[19,20,21],[22,23],[24,25],[26,27,28],
+  [29,30,31],[32,33,34],[35,36,37],[38,39],[40,41],[42,43],[44,45],[46,47],[48,49,50],[51,52,53,54],[55,56,57],
+  [58,59,60],[61,62,63],[64,65],[66,67,68,69],[70,71,72],[73,74,75],[76,77,78,79],[80,81,82],[83,84,85],[86,87],[88,89],[90,91]]],
+# türkü: giriş, röprizle iki kıta; sonra oyun kısmı, röprizle "Son"a kadar
+"sira":_r(1,8)+(_r(9,15)*2+_r(16,28)+_r(29,30)*2+_r(31,57))*2
+      +_r(58,65)+_r(66,72)*2+_r(73,82)+_r(83,85)*2+_r(86,87)*2+_r(88,91)+_r(58,65),
+"sozluk":[{"k":"2. kıta","a":"Aman dama çıkma başaçık / Haydi dama çıkma başaçık / Arpalar gara gılçık / Aman arpalar gara gılçık / Eğer gönlün var ise / Aman eğer gönlün var ise / Gey galuçu yola çık / Aman gey galuçu yola çık"},
+          {"k":"Oyun kısmı","a":"Türküden sonra 58. ölçüden başlar; kağıtta \"bir kaç defa\" yazan bölüm burada iki kez çalınır."}],
+"measures":[
+ {"n":F_A1},{"n":F_A2},{"n":F_A3},{"n":F_A4},{"n":F_A1},{"n":F_A6},{"n":F_A3},{"post":"||","n":F_A4}]+_bolum()+[
+ {"n":F_G},
+ {"n":"C5/1:A C5/1:MAN D5/2 D5/2:BUL D5/2:GU D5/4:RU (F#5)G5/4:KAY"},
+ {"n":"G5/1:NA F#5/1 E5/2 E5/1:DIR D5/3 D5/6:LAR z/2"},
+ {"n":"C5/1:HAY D5/1 D5/2:Dİ D5/2:BUL D5/2:GU D5/4:RU (F#5)G5/4:KAY"},
+ {"n":"G5/1:NA F#5/1 E5/2 E5/1:DIR D5/3 D5/4:LAR G4/1:_ A4/1:_ B4/1:_ C5/1:_"},
+ {"n":"D5/4:_ C5/2:SE D5/2:Rİ D5/2:NE D5/4:YA A4/2:YI"},
+ {"n":"A4/2:LA B4/2:DIR C5/2 D5/2 C5/1:LA E5/1 D5/1 C5/1 B4/1 A4/1 G4/1 F4/1:RI"},
+ {"n":"A4/1:A B4/2:MAN A4/1 A4/2:SE G4/2:Rİ G4/2:NE G4/1:YA F4/1 F4/.5 G4/.5 F4/.5 G4/.5 E4/2:YI"},
+ {"n":"F4/2:LA G4/1:DI F4/1 "+F_IN+"D4/1:RI D4/6:LAR z/2"},
+ {"n":"F4/1 G4/1 A4/1 G4/1 A4/2 G4/2 z/2 F4/2 z/2 E4/2"},
+ {"n":"F4/1 G4/1 A4/1 G4/1 A4/2 G4/2 z/2 F4/2 z/2 E4/2"},
+ {"n":"F4/1 G4/1 A4/1 G4/1 A4/2 G4/2 z/2 F4/2 z/2 E4/2"},
+ {"n":"z/2 B4/2 A4/2 G4/2 z/2 B4/2 A4/2 G4/2"},
+ {"pre":"|:","n":"z/2 B4/2 A4/2 G4/2 z/2 F4/2 z/2 E4/2"},{"post":":|","n":F_B3},
+ {"n":F_G},
+ {"n":"z/4 C5/2:BİZ D5/2:DE D5/4:A (F#5)G5/4:DET"},
+ {"n":"G5/1:BÖY F#5/1 E5/2 E5/.5:LE F5/.5 E5/.5 F5/.5 E5/1 D5/1 D5/6:DİR z/2"},
+ {"n":"G5/1:A G5/3:MAN G5/2:BİZ G5/2:DE G5/2:A G5/1:DET F#5/1 E5/1 D5/1 E5/2"},
+ {"n":"F5/3:BÖ E5/1:YÜ E5/.5:LE F5/.5 E5/.5 F5/.5 E5/1 D5/1 D5/4:DİR G4/1:_ A4/1:_ B4/1:_ C5/1:_"},
+ {"n":"D5/4:_ C5/2:GÜ D5/2:ZE D5/2:Lİ D5/4:AĞ A4/2"},
+ {"n":"A4/2:LA B4/2:DIR C5/2 D5/2 C5/1:LA E5/1 D5/1 C5/1 B4/1 A4/1 G4/1 F4/1:RI"},
+ {"n":"A4/1:A B4/2:MA A4/1:NI A4/2:ÇİR G4/2:Kİ G4/2:Nİ G4/1:SÖY F4/1 F4/.5 G4/.5 F4/.5 G4/.5 E4/2"},
+ {"n":"F4/2:LE G4/1:DİR F4/1 "+F_IN+"D4/1 D4/6:LER z/2"},
+ {"n":"A4/1:Fİ A4/3:DAY A4/2:DA A4/1:DA G4/1 G4/1:AN F4/2 G4/1:KA F4/2:RA E4/2:LIM"},
+ {"n":"F4/2:Fİ G4/1:DAY F4/1 "+F_IN+"D4/1:YI D4/6:DA z/2"},
+ {"n":"A4/2:BEŞ A4/2:YÜZ A4/2:AL A4/1:TIN G4/1 G4/1:YE G4/1:Dİ F4/1 G4/1:Rİ F4/2:DİM E4/2"},
+ {"n":"F4/2:Bİ G4/1:RA F4/1 "+F_IN+"D4/1:YI D4/6:DA z/2"},
+ {"n":"A4/4:GİT A4/2:Tİ G4/2:DE G4/1:GEL F4/2 G4/1 F4/2:ME E4/2:Dİ"},
+ {"n":"F4/2:NE G4/1:FAY F4/1 "+F_IN+"D4/1:YI D4/2:DA E4/2 F4/2 G4/2"},
+ {"n":"A4/2:BA A4/2:ŞI A4/2:NI G4/2:DA G4/2:YE F4/1:SİN G4/1 F4/.5 G4/.5 F4/.5 G4/.5 E4/2"},
+ {"n":"F4/2:BU G4/1:SEV F4/1 "+F_IN+"D4/1 D4/6:DA z/2"},
+ {"n":F_S1},{"n":F_S1},{"n":F_S3},
+ {"n":F_S4},{"n":F_S4},{"n":"A4/2 B4/2 C5/2 D5/2 C5/2 B4/1 C5/1 A4/2 G4/2"},{"n":"A4/2 B4/2 C5/2 D5/2 C5/2 B4/1 C5/1 A4/2 G4/2"},
+ {"n":F_S7},{"n":F_S7},{"post":"||","n":F_S9},
+ # oyun kısmı
+ {"n":F_A1},{"n":F_A2},{"n":F_A3},{"n":F_A4},{"n":F_A1},{"n":F_A6},{"n":F_A3},{"post":"||","n":F_A4}]+_bolum()+[
+ {"n":F_S1},{"n":F_S1},{"n":F_S3},
+ {"n":F_S4},{"n":F_S4},{"n":"A4/2 B{-2}4/2 C5/2 D5/2 C5/2 B4/1 C5/1 A4/2 G4/2"},{"n":"A4/2 B{-2}4/2 C5/2 D5/2 C5/2 B4/1 C5/1 A4/2 G4/2"},
+ {"n":F_S7},{"n":F_S7},{"n":F_S9},
+ {"pre":"|:","n":"z/2 G5/1 F5/1 G5/1 F5/1 G5/2 z/2 F5/1 F5/1 z/2 E5/1 E5/1"},{"n":"z/2 G5/1 F5/1 G5/1 F5/1 G5/2 z/2 F5/1 F5/1 z/2 E5/1 E5/1"},{"post":":|","n":F_H},
+ {"pre":"|:","n":"z/2 A5/1 A5/1 z/2 G5/1 G5/1 z/2 F5/1 F5/1 z/2 E5/1 E5/1"},{"post":":|","n":F_H},
+ {"n":"C6/2 D6/1 C6/1 Bb5/1 A5/1 G5/2 z/2 F5/1 F5/1 z/2 E5/1 E5/1"},{"n":F_H},
+ {"n":"C5/1 E5/1 D5/1 C5/1 B4/1 A4/1 G4/2 z/2 F4/1 F4/1 z/2 E4/2"},{"post":"|]","n":F_B3}
+]}
+YENI=[p10,p11,p12,p13,p14,p15,p106]
 
 
 

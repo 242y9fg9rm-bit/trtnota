@@ -39,9 +39,10 @@ Nota dizgisi `n`: `Harf[#|b|n|{koma}]Oktav/süre[t][~][:söz1;söz2;...]`
 - Kaynak repertukul.com olan eserlerde toplu çekme yapılmaz; dosyaları Mutlu yükler.
 - Makam bilgisi: her eser işlenirken Repertükül'deki sayfasına (adres biçimi `BASLIK-NO`, alan "Makamsal Dizi") tek tek bakılır, `tools/makam.json` içine yazılır. Sitede "Repertükül'e göre" diye gösterilir, aramaya dahildir. Bulunamayanlar: No 2, 3, 9, 4506.
 
-## Durum (9 Aralık 2026, gece)
-Sitede 18 eser: No 1 ile 15, 61, 98, 4506. Hiçbiri henüz onaylanmadı (`onay` yok).
-Son eklenenler: No 11 (El Vurup Yâremi İncitme Tabip) ve No 12 (Merdivenden İnerken). Sıradaki: No 16 ve sonrası; PDF'leri Mutlu yükler.
+## Durum (10 Aralık 2026)
+Sitede 19 eser: No 1 ile 15, 61, 98, 106, 4506. Hiçbiri henüz onaylanmadı (`onay` yok).
+Son eklenen: No 106 Fidayda (Hüdayda), 91 ölçü, türkü ve oyun kısmı; makam Ferahnüma. Sıradaki: No 16 ve sonrası; PDF'leri Mutlu yükler.
 Donanımda iki işaret olunca (No 12: si bemol 2 ve mi bemol) koma rakamı ilk işaretin üstüne yazılır (`komaMark` içinde `ust`).
-Açık sorular: No 5'te "TEK KA PI DAN" ölçüsündeki do bekar mı diyez mi; No 2'de çift saplı varyantlar; No 61 ve 98 için tempo (100 verildi); No 11'de nakaratın son üç ölçüsü (Can ile cânanı / Aşk ile pervane) kağıtta dönüş işareti olmadan iki söz satırıyla yazılı, şimdilik bir kez çalınıyor; No 12'de röprizde baştaki saz iki kez çalınıyor.
+Yöntem notları (No 106'dan): "%" ölçü tekrarı açık yazılır; söz ölçüsünün içindeki saz notalarına tek tek `:_` konur, yoksa bağ çizilir ve bağlı çalınır.
+Açık sorular: No 5'te "TEK KA PI DAN" ölçüsündeki do bekar mı diyez mi; No 2'de çift saplı varyantlar; No 61, 98 ve 106 için tempo (kağıtta yok, 100 verildi); No 11'de nakaratın son üç ölçüsü (Can ile cânanı / Aşk ile pervane) kağıtta dönüş işareti olmadan iki söz satırıyla yazılı, şimdilik bir kez çalınıyor; No 12'de röprizde baştaki saz iki kez çalınıyor; No 106'da 2. kıtanın sözleri notanın altına yerleştirilmedi (sözlükte duruyor), "Böyle okunacak" örnek dizeği alınmadı, "bir kaç defa" bölümü iki kez çalınıyor, 53. ölçüde si bemol düz yazılı (oyun kısmındaki eşi 78. ölçüde si bemol 2).
 Sırada bekleyen özellikler: dokunarak ritim vurma ve puanlama, mikrofonla solfej denetimi.

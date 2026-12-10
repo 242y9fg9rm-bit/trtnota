@@ -6,7 +6,7 @@
 <title>TRT Nota</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=13">
+<link rel="stylesheet" href="css/site.css?v=14">
 </head>
 <body>
 <main>
@@ -77,7 +77,7 @@ function makamDugmeleri(){
     chips.append(b);
   });
 }
-fetch('eserler/index.json?v=13').then(r=>r.json()).then(d=>{
+fetch('eserler/index.json?v=14').then(r=>r.json()).then(d=>{
   ESERLER = d.map(e=>{ const k=norm([e.no,e.baslik,e.yore,e.kimden,e.derleyen,e.notayaAlan,e.usul,e.makam].join(' ')); return Object.assign(e,{_k:k,_t:k.split(' ')}); });
   makamDugmeleri(); draw();
 }).catch(()=>{ count.textContent='Eser listesi yüklenemedi. Sayfayı yenile.'; });
