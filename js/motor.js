@@ -195,6 +195,34 @@ function render(){
   sesLabel();
   paint(-1); lit=-2;
 }
+/* ---------- Yazdır / PDF: ekranda ne varsa (transpoze, ritim ya da solfej kipi) kağıda o çıkar ---------- */
+const printEl = document.getElementById('printScore');
+function buildPrint(){
+  if(!printEl) return;
+  // her dizek ayrı svg olur, böylece sayfa sonu bir dizeği ortadan bölmez
+  const vis = ABCJS.renderAbc(printEl, buildAbc(2), { responsive:'resize', add_classes:true, staffwidth:820, oneSvgPerLine:true,
+    paddingtop:4, paddingbottom:4, paddingleft:0, paddingright:0 });
+  const els=[];
+  vis[0].lines.forEach(l=>{ if(l.staff) l.staff[0].voices[0].forEach(e=>{ if(e.el_type==='note') els.push(e); }); });
+  printEl.querySelectorAll('.abcjs-key-signature').forEach(g=>{
+    const accs=[...g.querySelectorAll('[data-name^="accidentals"]')];
+    accs.forEach((a,i)=>komaMark(a, KOMA_SIG[i], i<accs.length-1));
+  });
+  NOTES.forEach((n,i)=>{
+    if(!n.koma) return;
+    const el=els[i], g=el&&el.abselem&&el.abselem.elemset&&el.abselem.elemset[0];
+    if(g) komaMark(g.querySelector('[data-name^="accidentals"]'), n.koma);
+  });
+  const not=document.getElementById('printNot');
+  if(not){
+    const k=transpose(karar0,shift), parca=['Karar '+trName(k)];
+    if(shift!==0) parca.push('transpoze '+(shift>0?'+':'−')+Math.abs(shift)+' yarım ses');
+    parca.push(location.origin+location.pathname+location.search);
+    not.textContent=parca.join(' · ');
+  }
+}
+addEventListener('beforeprint', buildPrint);
+(function(){ const b=document.getElementById('yazdir'); if(b) b.addEventListener('click',()=>{ buildPrint(); setTimeout(()=>window.print(),50); }); })();
 function sesLabel(){
   const el=document.getElementById('sesAd'); if(!el) return;
   const yazili=transpose(karar0,shift), duyulan=transpose(yazili,sesShift);

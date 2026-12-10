@@ -87,3 +87,21 @@ input[type=range]{accent-color:var(--accent);width:150px;max-width:40vw}
 .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:500}
 .sort{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
 .sort select{font:inherit;font-size:14px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:5px 10px}
+/* --- yazdırma ve PDF --- */
+#printScore,#printNot{display:none!important} /* abcjs kutuya satır içi stil yazar, o yüzden !important */
+@media print{
+  :root,:root:not([data-theme="light"]),:root[data-theme="dark"]{color-scheme:light;--bg:#fff;--paper:#fff;--ink:#000;--muted:#333;--line:#999;--accent:#000;--accent-ink:#fff;--hot:#000}
+  @page{margin:12mm}
+  body{background:#fff}
+  main{display:block;max-width:none;padding:0}
+  main>*{margin-bottom:8px}
+  .bar,.work,.back,.hint,#err,#score{display:none!important}
+  .sheet{border:0;border-radius:0;padding:0}
+  #printScore{display:block!important;overflow:visible!important}
+  #printScore>div{break-inside:avoid;page-break-inside:avoid;overflow:visible!important}
+  .head h1{font-size:22pt;margin:2px 0 8px}
+  .head .eyebrow{margin-top:0!important}
+  .meta{font-size:10pt;gap:4px 18px}
+  .gloss{font-size:10pt;break-inside:avoid}
+  #printNot{display:block!important;font-size:8pt;color:#333;margin:6px 0 0}
+}
